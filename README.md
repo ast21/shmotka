@@ -55,6 +55,21 @@ connectTelegram();                           // тема и акцент — и�
 connectTelegram({ telegramAccent: false });  // акцент проекта, тема — из Telegram
 ```
 
+### Верхний индикатор загрузки
+
+Тонкая полоса из Inbox появляется сверху, пока приложение ждёт данные. Возьми разметку
+`<progress>` из `snippets/14-top-loader.html` и передай её в модуль:
+
+```js
+import { createTopLoader } from 'shmotka/top-loader';
+
+const loader = createTopLoader(document.getElementById('top-loader'));
+const response = await loader.run(() => fetch('/api/state'));
+```
+
+Используй один экземпляр на страницу. `run()` возвращает результат или повторно выбрасывает
+ошибку запроса. Полоса остаётся видимой, пока выполняется хотя бы один переданный запрос.
+
 ### PWA: метка, проверка и обновление
 
 Для сайтов, которые ставятся на телефон (манифест + service worker). Модуль по желанию: подключается и убирается целиком.
