@@ -1,6 +1,6 @@
 {
   "name": "shmotka",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Shmotka — тема daisyUI и шпаргалка готовых фрагментов для личных проектов: общий вид, под проект меняется только акцент.",
   "private": true,
   "type": "module",
@@ -18,6 +18,7 @@
     "./fonts/*": "./fonts/*",
     "./telegram": "./js/telegram.js",
     "./pwa": "./js/pwa.js",
+    "./top-loader": "./js/top-loader.js",
     "./tokens.json": "./tokens/tokens.json",
     "./package.json": "./package.json"
   },

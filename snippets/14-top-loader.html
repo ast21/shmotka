@@ -1,0 +1,20 @@
+<!-- @snippet title="Верхний индикатор загрузки" about="Тонкая полоса в цвете акцента. Показывайте её во время запроса с неизвестной длительностью." -->
+<progress id="top-loader" hidden aria-label="Загрузка"
+  class="progress progress-primary fixed inset-x-0 top-[env(safe-area-inset-top)] z-10 h-0.5 w-full rounded-none motion-reduce:animate-none"></progress>
+
+<div class="p-6">
+  <button type="button" id="top-loader-demo" class="btn btn-outline">Показать загрузку</button>
+</div>
+
+<script>
+  const loader = document.getElementById('top-loader');
+  const demo = document.getElementById('top-loader-demo');
+  demo.addEventListener('click', () => {
+    demo.disabled = true;
+    loader.hidden = false;
+    setTimeout(() => {
+      loader.hidden = true;
+      demo.disabled = false;
+    }, 1800);
+  });
+</script>
