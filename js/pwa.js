@@ -102,7 +102,7 @@ export function connectPwa(options = {}) {
       }
       found = v;
       showFound();
-      say('');
+      say(manual && part('status')?.hasAttribute('data-shm-pwa-show-update') ? `доступна версия ${v}` : '');
       return 'update';
     } catch {
       if (manual) say('не удалось проверить', 'error');
