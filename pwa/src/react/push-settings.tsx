@@ -53,7 +53,7 @@ export function PushSettings({ api = '/api/push' }: { api?: string }) {
     </p>
     {state === 'off' && <button type="button" className="btn btn-primary" disabled={busy}
       onClick={() => void run(async () => { setState(await enablePush(publicKey, api)); })}>
-      <Bell size={16} />Включить уведомления
+      {busy ? <span aria-hidden="true" className="loading loading-spinner loading-sm" /> : <Bell size={16} />}Включить уведомления
     </button>}
     {state === 'on' && <>
       <button type="button" className="btn btn-primary" disabled={busy}
