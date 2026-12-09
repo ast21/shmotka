@@ -39,7 +39,7 @@ export function renderPage({ snippets, ai, tokens, version }) {
         </div>
         <p class="text-muted max-w-prose">${esc(s.about)}</p>
         <div class="rounded-box border border-line overflow-hidden bg-base-300 flex justify-center">
-          <iframe class="w-full bg-base-100 transition-[width] block" title="${esc(s.title)}" loading="lazy" data-snippet="${s.id}"></iframe>
+          <iframe class="w-full bg-base-100 transition-[width] block" title="${esc(s.title)}" loading="lazy" data-snippet="${s.id}"${s.height ? ` data-min-height="${esc(s.height)}"` : ''}></iframe>
         </div>
         <details class="collapse collapse-arrow border border-line bg-base-200">
           <summary class="collapse-title text-sm font-medium">Код</summary>
@@ -127,6 +127,7 @@ ${cards}
   <script>
     const root = document.documentElement;
     const css = new URL('app.css', location.href).href;
+    const menu = new URL('menu.js', location.href).href;
     const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
     let width = '100%';
 
@@ -138,13 +139,13 @@ ${cards}
       const custom = root.style.getPropertyValue('--shm-accent');
       if (custom) h.style.setProperty('--shm-accent', custom); else h.style.removeProperty('--shm-accent');
     }
-    function fit(f) { const d = f.contentDocument; if (d && d.body) f.style.height = d.documentElement.scrollHeight + 'px'; }
+    function fit(f) { const d = f.contentDocument; if (d && d.body) f.style.height = Math.max(d.documentElement.scrollHeight, +f.dataset.minHeight || 0) + 'px'; }
     const frames = [...document.querySelectorAll('iframe[data-snippet]')];
     for (const f of frames) {
       const html = document.querySelector('template[data-src="' + f.dataset.snippet + '"]').innerHTML;
       f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         + '<link rel="stylesheet" href="' + css + '"></head>'
-        + '<body class="bg-base-100 text-base-content">' + html + '</body></html>';
+        + '<body class="bg-base-100 text-base-content">' + html + '<script type="module" src="' + menu + '"><' + '/script></body></html>';
       f.addEventListener('load', () => {
         syncFrame(f); fit(f);
         new ResizeObserver(() => fit(f)).observe(f.contentDocument.body);
@@ -201,6 +202,7 @@ export function buildSite() {
   mkdirSync(DIST, { recursive: true });
   writeFileSync(join(DIST, 'index.html'), renderPage({ snippets, ai, tokens, version }));
   cpSync(join(ROOT, 'fonts'), join(DIST, 'fonts'), { recursive: true });
+  cpSync(join(ROOT, 'js', 'menu.js'), join(DIST, 'menu.js'));
   const cli = join(ROOT, 'node_modules', '@tailwindcss', 'cli', 'dist', 'index.mjs');
   execFileSync(process.execPath, [cli, '-i', join(ROOT, 'showcase', 'app.css'), '-o', join(DIST, 'app.css'), '--minify'], { cwd: ROOT, stdio: 'pipe' });
   return { dist: DIST, snippets };

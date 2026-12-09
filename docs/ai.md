@@ -16,7 +16,7 @@
 Шрифты Space Grotesk, Inter, JetBrains Mono — своими файлами: `@import "shmotka/fonts";` в CSS и `npx shmotka-fonts public/fonts` (сайт отдаёт их по `/fonts/`). Google Fonts не подключать.
 Тема: `shmotka-dark` / `shmotka-light` в `data-theme` на `<html>`; без атрибута — по настройке системы.
 Акцент проекта: `data-accent="ideahub|iskra|finance|inbox|til"` на `<html>` или `--shm-accent` в CSS. Telegram Mini App: `import { connectTelegram } from 'shmotka/telegram'; connectTelegram();`.
-PWA (сайт ставится на телефон): логотип PWA у версии и проверка обновлений — фрагмент «PWA: версия и обновление» + `/pwa.js` из `npx shmotka-pwa public/pwa.js` (README → PWA). Сайт без PWA метку не показывает.
+PWA (сайт ставится на телефон): метка режима у версии и проверка обновлений — фрагмент «PWA: версия и обновление» + `/pwa.js` из `npx shmotka-pwa public/pwa.js` (README → PWA).
 
 ## Цвет
 
@@ -56,8 +56,16 @@ PWA (сайт ставится на телефон): логотип PWA у ве�
 `snippets/14-top-loader.html` и `createTopLoader` из `shmotka/top-loader`.
 Модуль скрывает полосу после завершения всех запросов, переданных в `run()`.
 
-Для общего меню PWA используй `snippets/15-pwa-menu.html`. В кнопке «Меню приложения» ставь Lucide Menu 22 px,
-в пунктах с подписями — 16 px. Пункты проекта размещай перед версией и проверкой. Плашка нового релиза остаётся вне меню.
+Меню приложения — один вариант: **правый drawer** из бургера (`snippets/15-pwa-menu.html`, длинный список —
+`16-menu-long.html`) и `import 'shmotka/menu'` (без сборки — `npx shmotka-menu public/menu.js`).
+Нижнюю выезжающую панель и выпадашку под меню приложения не делай. `dock`, `dropdown` и `modal` — для своего:
+основные разделы, действия над записью, форма или подтверждение.
+В кнопке «Меню приложения» — Lucide Menu 22 px, в пунктах с подписями — 18 px. Пункты группируй, текущий отмечай
+`aria-current="page"` + `menu-active` + галочкой. Пункты проекта — перед версией и проверкой обновлений.
+Плашка нового релиза остаётся вне меню. Свайпы и `touch-action` в меню не добавляй.
+
+Метка режима (`snippets/17-pwa-mode.html`): во вкладке — Globe + WEB, в установленном приложении — логотип PWA.
+Только CSS (`standalone:`); не вставляй логотип PWA отдельно от этой пары и не определяй режим скриптом.
 
 ## Иконки и доступность
 

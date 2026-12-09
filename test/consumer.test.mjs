@@ -19,14 +19,14 @@ function withProject(fn) {
   }
 }
 
-test('проект импортирует shmotka/telegram, shmotka/pwa и tokens.json по именам пакета', () => {
+test('проект импортирует shmotka/telegram, shmotka/pwa, shmotka/menu и tokens.json по именам пакета', () => {
   const out = withProject((dir) => {
     writeFileSync(join(dir, 'probe.mjs'),
-      "const t = await import('shmotka/telegram'); const p = await import('shmotka/pwa'); const j = await import('shmotka/tokens.json', { with: { type: 'json' } });"
-      + "console.log(typeof t.connectTelegram, typeof p.connectPwa, j.default.name);");
+      "const t = await import('shmotka/telegram'); const p = await import('shmotka/pwa'); const m = await import('shmotka/menu'); const j = await import('shmotka/tokens.json', { with: { type: 'json' } });"
+      + "console.log(typeof t.connectTelegram, typeof p.connectPwa, typeof m.connectMenu, j.default.name);");
     return execFileSync(process.execPath, ['probe.mjs'], { cwd: dir, encoding: 'utf8' }).trim();
   });
-  assert.equal(out, 'function function Shmotka');
+  assert.equal(out, 'function function function Shmotka');
 });
 
 function compile(projectCss, html) {
@@ -77,4 +77,15 @@ test('компоненты daisyUI и утилиты Shmotka попадают в
 
 test('встроенные темы daisyUI отключены', () => {
   assert.doesNotMatch(css, /\[data-theme=["']?cupcake/);
+});
+
+test('вариант standalone: даёт CSS по display-mode, без скрипта', () => {
+  const out = compile(PROJECT, '<span class="standalone:hidden">WEB</span><span class="hidden standalone:inline-flex">PWA</span>');
+  assert.match(out, /@media \(display-mode:\s*standalone\)[\s\S]{0,80}standalone\\:hidden/);
+  assert.match(out, /@media \(display-mode:\s*standalone\)[\s\S]{0,80}standalone\\:inline-flex/);
+});
+
+test('пункт меню выше текста держит содержимое по середине строки', () => {
+  const out = compile(PROJECT, '<ul class="menu"><li><a class="min-h-12">Пункт</a></li></ul>');
+  assert.match(out, /\.menu :where\(li:not\(\.menu-title\) ?> ?:not\(ul, ?details, ?\.menu-title, ?\.btn\)\)\s*\{\s*align-content:\s*center;/);
 });

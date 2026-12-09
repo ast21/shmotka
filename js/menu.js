@@ -1,0 +1,118 @@
+// Shmotka × меню: правый drawer, который открывается кнопкой-бургером (snippets/15-pwa-menu.html, 16-menu-long.html).
+// Разметка — обычный <dialog class="modal modal-end" data-shm-menu>, этот файл только оживляет её по data-атрибутам.
+// Сайт отдаёт его как /menu.js (npx shmotka-menu public/menu.js) и подключает:
+//
+//   <script type="module" src="/menu.js"></script>
+//
+// или, если у проекта есть сборка, импортирует: import 'shmotka/menu' (или connectMenu() сам).
+//
+// Что делает:
+//   • кнопка с data-shm-menu-open="id" открывает <dialog id="id" data-shm-menu> через showModal(): страница под ним
+//     недоступна, Tab ходит по кругу внутри, Escape закрывает — это даёт сам браузер;
+//   • закрывает: × и подложка (формы method="dialog" в разметке), Escape, нажатие на ссылку внутри меню
+//     (кроме data-shm-menu-keep, новой вкладки и клика с Ctrl/⌘/Shift/Alt);
+//   • после закрытия возвращает фокус на кнопку, которая открыла меню, если проект не перевёл его дальше;
+//   • при открытии длинного меню прокручивает список к текущему пункту ([aria-current], [aria-checked="true"]).
+// Жестов не перехватывает: никаких свайпов и touch-action, системные жесты iOS (назад от края, домой) остаются системными.
+//
+// Убрать из проекта: разметку с data-shm-menu*, <script src="/menu.js">, файл public/menu.js и шаг shmotka-menu в сборке.
+
+const connected = new WeakMap();
+
+/**
+ * @param {object} [options]
+ * @param {Document} [options.document]
+ * @returns {{ open(id: string, opener?: Element | null): boolean, close(id?: string): void, stop(): void } | null}
+ */
+export function connectMenu(options = {}) {
+  const { document: doc = globalThis.document } = options;
+  if (!doc?.addEventListener) return null;
+  if (connected.has(doc)) return connected.get(doc);
+
+  /** @type {Map<Element, Element>} dialog -> button that opened it */
+  const openers = new Map();
+
+  const find = (id) => {
+    const el = id ? doc.getElementById(id) : doc.querySelector('[data-shm-menu][open]');
+    return el?.hasAttribute?.('data-shm-menu') ? el : null;
+  };
+
+  function showCurrent(menu) {
+    const body = menu.querySelector('[data-shm-menu-body]');
+    const current = menu.querySelector('[aria-current]:not([aria-current="false"]), [aria-checked="true"]');
+    if (!body || !current) return;
+    const box = body.getBoundingClientRect?.();
+    const row = current.getBoundingClientRect?.();
+    if (!box || !row) return;
+    // Only the list scrolls (never the page): bring the current row into the middle if it is out of sight.
+    if (row.top < box.top || row.bottom > box.bottom) body.scrollTop += row.top - box.top - (box.height - row.height) / 2;
+  }
+
+  function open(id, opener = null) {
+    const menu = find(id);
+    if (!menu || menu.open) return false;
+    if (typeof menu.showModal !== 'function') return false;
+    if (opener) openers.set(menu, opener);
+    menu.showModal();
+    for (const button of doc.querySelectorAll(`[data-shm-menu-open="${id}"]`)) button.setAttribute('aria-expanded', 'true');
+    showCurrent(menu);
+    return true;
+  }
+
+  function close(id) {
+    const menu = find(id);
+    if (menu?.open) menu.close();
+  }
+
+  // <dialog> fires `close` for every way it was closed (Escape, ×, backdrop, close()): one place to put the focus back.
+  function onClose(event) {
+    const menu = event.target;
+    if (!menu?.hasAttribute?.('data-shm-menu')) return;
+    for (const button of doc.querySelectorAll(`[data-shm-menu-open="${menu.id}"]`)) button.setAttribute('aria-expanded', 'false');
+    const opener = openers.get(menu);
+    openers.delete(menu);
+    // The browser restores focus by itself, except where a tap does not focus a button (Safari). And if the
+    // project has already moved focus elsewhere (a new screen's heading), leave it there.
+    const active = doc.activeElement;
+    const lost = !active || active === doc.body || menu.contains?.(active);
+    if (lost && opener?.isConnected && typeof opener.focus === 'function') opener.focus();
+  }
+
+  function onClick(event) {
+    const target = event.target;
+    const opener = target?.closest?.('[data-shm-menu-open]');
+    if (opener) {
+      open(opener.getAttribute('data-shm-menu-open'), opener);
+      return;
+    }
+    const control = target?.closest?.('[data-shm-menu-close]');
+    if (control) {
+      close(control.closest('[data-shm-menu]')?.id);
+      return;
+    }
+    const link = target?.closest?.('[data-shm-menu] a[href]');
+    if (!link || link.hasAttribute('data-shm-menu-keep') || link.target === '_blank' || link.hasAttribute('download')) return;
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // The click goes on (a project's router may handle it); the menu just stops covering the new screen.
+    close(link.closest('[data-shm-menu]').id);
+  }
+
+  doc.addEventListener('click', onClick);
+  // `close` does not bubble: listen in the capture phase.
+  doc.addEventListener('close', onClose, true);
+
+  const api = {
+    open,
+    close,
+    stop() {
+      doc.removeEventListener('click', onClick);
+      doc.removeEventListener('close', onClose, true);
+      connected.delete(doc);
+    },
+  };
+  connected.set(doc, api);
+  return api;
+}
+
+// Loaded by <script type="module" src="/menu.js">: start by itself.
+if (globalThis.document?.addEventListener) connectMenu();
