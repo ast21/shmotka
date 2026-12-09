@@ -129,6 +129,18 @@ test('новая версия на сервере — плашка с её но�
   assert.equal(env.parts.latest.textContent, '1.3.0');
 });
 
+test('ручная проверка в меню сообщает о новой версии и показывает общую плашку', async (t) => {
+  const env = fakeEnv();
+  env.parts.status.setAttribute('data-shm-pwa-show-update', '');
+  const pwa = env.connect();
+  t.after(() => pwa.stop());
+  await tick();
+  env.latest = '1.3.0';
+  assert.equal(await pwa.check(true), 'update');
+  assert.equal(env.parts.status.textContent, 'доступна версия 1.3.0');
+  assert.equal(env.parts.update.hidden, false);
+});
+
 test('нажатие на версию проверяет сразу', async (t) => {
   const env = fakeEnv();
   const pwa = env.connect();

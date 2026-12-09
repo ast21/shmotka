@@ -1,0 +1,40 @@
+<!-- @snippet title="PWA: меню приложения" about="Бургер Lucide в шапке открывает меню с пунктами проекта, версией и ручной проверкой. Обычная плашка обновления остаётся под шапкой. Меню открывается без скрипта, проверку выполняет shmotka/pwa." mobile="true" -->
+<div data-shm-pwa data-version="1.2.0" class="flex flex-col gap-3 bg-base-100 p-4 text-base-content">
+  <header class="flex items-center justify-between gap-3">
+    <h1 class="font-display text-2xl font-bold">Финансы</h1>
+    <button type="button" class="btn btn-ghost btn-square h-11 w-11" popovertarget="app-menu" aria-label="Меню приложения">
+      <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </header>
+
+  <section id="app-menu" popover="auto" aria-labelledby="app-menu-title"
+    class="fixed inset-auto top-[calc(env(safe-area-inset-top)+4.5rem)] right-[max(1rem,env(safe-area-inset-right))] m-0 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-5.5rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-box border border-line bg-base-200 p-3 text-base-content shadow-lg">
+    <div class="flex items-center justify-between gap-3 pl-2">
+      <h2 id="app-menu-title" class="font-display font-semibold">Меню приложения</h2>
+      <button type="button" class="btn btn-ghost btn-square h-11 w-11" popovertarget="app-menu" popovertargetaction="hide" aria-label="Закрыть меню">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Пункты проекта. Удали весь список, если он пуст. -->
+    <ul class="menu w-full p-0">
+      <li><a href="/family" class="min-h-11">Семья</a></li>
+    </ul>
+
+    <div class="mt-2 border-t border-line pt-3">
+      <p class="px-2 text-sm text-muted">Версия <span class="font-mono">1.2.0</span></p>
+      <button type="button" data-shm-pwa-check class="btn btn-ghost min-h-11 w-full justify-start px-2">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-5 0 4-4a6 6 0 0 1 8.5 0L20 12m0 0-4 4a6 6 0 0 1-8.5 0L4 12"/></svg>
+        Проверить обновления
+      </button>
+      <div role="status"><span data-shm-pwa-status data-shm-pwa-show-update hidden class="px-2 text-sm text-muted"></span></div>
+    </div>
+  </section>
+
+  <div data-shm-pwa-update hidden class="items-center justify-between gap-3 rounded-xl bg-primary-soft p-4 [&:not([hidden])]:flex">
+    <span role="status" class="text-primary-text">Вышла версия <span data-shm-pwa-latest class="font-mono font-semibold"></span></span>
+    <button type="button" data-shm-pwa-apply class="btn btn-primary btn-sm">Обновить</button>
+  </div>
+</div>
