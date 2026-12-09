@@ -24,6 +24,7 @@ const MINUTE = 60 * 1000;
  * @param {any} [options.window] куда вешать online/shmotka:pwa-update (по умолчанию globalThis)
  * @param {number} [options.interval=30 мин] как часто проверять, пока приложение открыто
  * @param {number} [options.waitWorker=5000] сколько ждать новый service worker перед перезагрузкой, мс
+ * @param {number} [options.checkTimeout=10000] сколько ждать ответ с версией, мс
  * @returns {{ check(manual?: boolean): Promise<string>, update(): Promise<boolean>, stop(): void } | null}
  */
 export function connectPwa(options = {}) {
@@ -35,6 +36,7 @@ export function connectPwa(options = {}) {
     window: win = globalThis,
     interval = 30 * MINUTE,
     waitWorker = 5000,
+    checkTimeout = 10_000,
   } = options;
   const root = doc?.querySelector('[data-shm-pwa]');
   if (!root || !get) return null;
@@ -47,37 +49,55 @@ export function connectPwa(options = {}) {
   let found = null;
 
   let lastCheck = 0;
+  let pendingVersion;
   let statusTimer;
-  const say = (text, keep = false) => {
-    const status = part('status');
-    if (!status) return;
+  const say = (text, state) => {
     clearTimeout(statusTimer);
-    status.textContent = text;
-    status.hidden = !text;
-    if (text && !keep) statusTimer = setTimeout(() => { status.hidden = true; }, 4000);
+    const status = part('status');
+    const button = part('check');
+    const compact = button?.hasAttribute('data-shm-pwa-compact');
+    if (compact) {
+      if (state) button.dataset.shmPwaState = state;
+      else delete button.dataset.shmPwaState;
+      if (state === 'checking') button.setAttribute('aria-busy', 'true');
+      else button.removeAttribute('aria-busy');
+    }
+    if (status) {
+      status.textContent = text;
+      if (!compact) status.hidden = !text;
+    }
+    if (text && state !== 'checking') statusTimer = setTimeout(() => say(''), compact ? 2000 : 4000);
   };
 
   async function latest() {
     const sep = health.includes('?') ? '&' : '?';
-    const res = await get(`${health}${sep}t=${Date.now()}`, { cache: 'no-store', credentials: 'same-origin' });
-    if (!res.ok) throw new Error(`health ${res.status}`);
-    const body = await res.json();
-    if (typeof body?.version !== 'string') throw new Error('no version');
-    return body.version;
+    const request = new AbortController();
+    const timeout = setTimeout(() => request.abort(), checkTimeout);
+    try {
+      const res = await get(`${health}${sep}t=${Date.now()}`, {
+        cache: 'no-store', credentials: 'same-origin', signal: request.signal,
+      });
+      if (!res.ok) throw new Error(`health ${res.status}`);
+      const body = await res.json();
+      if (typeof body?.version !== 'string') throw new Error('no version');
+      return body.version;
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   /** @returns {Promise<'update'|'latest'|'offline'|'error'>} */
   async function check(manual = false) {
     if (nav && nav.onLine === false) {
-      if (manual) say('нет сети');
+      if (manual) say('нет сети', 'error');
       return 'offline';
     }
     lastCheck = Date.now();
-    if (manual) say('проверяю…', true);
+    if (manual) say('проверяю…', 'checking');
     try {
-      const v = await latest();
+      const v = await (pendingVersion ??= latest().finally(() => { pendingVersion = undefined; }));
       if (v === current) {
-        if (manual) say('последняя версия');
+        if (manual) say('последняя версия', 'latest');
         return 'latest';
       }
       found = v;
@@ -85,7 +105,7 @@ export function connectPwa(options = {}) {
       say('');
       return 'update';
     } catch {
-      if (manual) say('не удалось проверить');
+      if (manual) say('не удалось проверить', 'error');
       return 'error';
     }
   }
@@ -125,7 +145,10 @@ export function connectPwa(options = {}) {
 
   const onClick = (e) => {
     const t = e.target;
-    if (t?.closest?.('[data-shm-pwa-check]')) check(true);
+    const checkButton = t?.closest?.('[data-shm-pwa-check]');
+    if (checkButton) {
+      if (checkButton.dataset.shmPwaState !== 'checking') check(true);
+    }
     else if (t?.closest?.('[data-shm-pwa-apply]')) update();
   };
   const onVisible = () => { if (doc.visibilityState === 'visible' && Date.now() - lastCheck > MINUTE) check(); };
