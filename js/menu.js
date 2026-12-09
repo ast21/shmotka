@@ -11,7 +11,8 @@
 //     недоступна, Tab ходит по кругу внутри, Escape закрывает — это даёт сам браузер;
 //   • закрывает: × и подложка (формы method="dialog" в разметке), Escape, нажатие на ссылку внутри меню
 //     (кроме data-shm-menu-keep, новой вкладки и клика с Ctrl/⌘/Shift/Alt);
-//   • после закрытия возвращает фокус на кнопку, которая открыла меню, если проект не перевёл его дальше;
+//   • фокус после закрытия возвращается на кнопку, которая открыла меню (это делает браузер; для клавиатуры
+//     модуль подстраховывает, а после касания сам ничего не фокусирует — никакой внезапной обводки);
 //   • при открытии длинного меню прокручивает список к текущему пункту ([aria-current], [aria-checked="true"]).
 // Жестов не перехватывает: никаких свайпов и touch-action, системные жесты iOS (назад от края, домой) остаются системными.
 //
@@ -29,7 +30,7 @@ export function connectMenu(options = {}) {
   if (!doc?.addEventListener) return null;
   if (connected.has(doc)) return connected.get(doc);
 
-  /** @type {Map<Element, Element>} dialog -> button that opened it */
+  /** @type {Map<Element, Element>} dialog -> button to focus again, only when it was used from the keyboard */
   const openers = new Map();
 
   const find = (id) => {
@@ -53,6 +54,7 @@ export function connectMenu(options = {}) {
     if (!menu || menu.open) return false;
     if (typeof menu.showModal !== 'function') return false;
     if (opener) openers.set(menu, opener);
+    else openers.delete(menu);
     menu.showModal();
     for (const button of doc.querySelectorAll(`[data-shm-menu-open="${id}"]`)) button.setAttribute('aria-expanded', 'true');
     showCurrent(menu);
@@ -71,8 +73,9 @@ export function connectMenu(options = {}) {
     for (const button of doc.querySelectorAll(`[data-shm-menu-open="${menu.id}"]`)) button.setAttribute('aria-expanded', 'false');
     const opener = openers.get(menu);
     openers.delete(menu);
-    // The browser restores focus by itself, except where a tap does not focus a button (Safari). And if the
-    // project has already moved focus elsewhere (a new screen's heading), leave it there.
+    // The browser restores focus by itself. This covers a keyboard user where it did not; after a tap or a mouse
+    // click nothing is focused by script, so no focus ring appears out of nowhere (iOS, installed apps).
+    // And if the project has already moved focus elsewhere, leave it there.
     const active = doc.activeElement;
     const lost = !active || active === doc.body || menu.contains?.(active);
     if (lost && opener?.isConnected && typeof opener.focus === 'function') opener.focus();
@@ -82,7 +85,8 @@ export function connectMenu(options = {}) {
     const target = event.target;
     const opener = target?.closest?.('[data-shm-menu-open]');
     if (opener) {
-      open(opener.getAttribute('data-shm-menu-open'), opener);
+      // detail is the click count: 0 means Enter or Space.
+      open(opener.getAttribute('data-shm-menu-open'), event.detail > 0 ? null : opener);
       return;
     }
     const control = target?.closest?.('[data-shm-menu-close]');

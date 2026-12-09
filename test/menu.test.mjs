@@ -110,6 +110,7 @@ test('фрагменты меню: правый drawer с названием, ×
     assert.match(code, /data-shm-menu-open="app-menu" aria-haspopup="dialog" aria-controls="app-menu" aria-expanded="false"/, file);
     assert.match(code, /<h2 id="app-menu-title"/, file);
     assert.equal(code.match(/aria-label="Закрыть меню"/g).length, 2, `${file}: × и подложка`);
+    assert.match(code, /class="modal-box [^"]*outline-none" tabindex="-1" autofocus>/, `${file}: фокус на панели, а не обводка на ×`);
     assert.match(code, /class="modal-backdrop"/, file);
     assert.match(code, /data-shm-menu-body class="[^"]*overflow-y-auto[^"]*overscroll-contain/, file);
     for (const inset of ['top', 'right', 'bottom']) assert.ok(code.includes(`env(safe-area-inset-${inset})`), `${file}: safe area ${inset}`);
@@ -151,6 +152,16 @@ test('shmotka-menu копирует скрипт, --check замечает чу�
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('после касания или клика мышью скрипт ничего не фокусирует (без внезапной обводки на iOS)', () => {
+  const env = fakeEnv();
+  const api = connectMenu({ document: env.doc });
+  env.click(env.burger, { detail: 1 });
+  env.menu.close();
+  assert.equal(env.burger.focused, 0);
+  assert.equal(env.burger.getAttribute('aria-expanded'), 'false');
+  api.stop();
 });
 
 test('фокус, уже переведённый проектом на новый экран, не отбирается', () => {
