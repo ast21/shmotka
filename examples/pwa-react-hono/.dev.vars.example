@@ -1,0 +1,2 @@
+# Copy to .dev.vars (not committed), then `npm run vapid` adds the key pair.
+VAPID_SUBJECT=mailto:you@example.com

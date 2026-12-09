@@ -4,10 +4,15 @@
 - Что это: тема и шпаргалка готовых фрагментов daisyUI для личных проектов (идея #12 в IdeaHub). Общий вид для всех проектов,
   под проект меняется только акцент. Tailwind и daisyUI проект ставит сам — Shmotka их не содержит.
 - Стек: Node 22, без рантайм-зависимостей. Tailwind CSS v4 + daisyUI 5 — peer- и dev-зависимости.
-- Пакет — папки в корне из поля `files` (`css`, `fonts`, `bin`, `js`, `tokens`, `snippets`, `docs`); `showcase/` — витрина, `scripts/` — инструменты темы.
+  Оболочке PWA нужны необязательные peer-зависимости: React, lucide-react, Hono и для уведомлений `@block65/webcrypto-web-push`.
+- Пакет — папки в корне из поля `files` (`css`, `fonts`, `bin`, `js`, `pwa`, `tokens`, `snippets`, `docs`); `showcase/` — витрина,
+  `scripts/` — инструменты, `examples/pwa-react-hono` — пример приложения, его берут в новые проекты.
+- Оболочка PWA: исходники `pwa/src` (TypeScript), в git и в пакете — собранный `pwa/dist` (`npm run build`); руками его не править.
+  В оболочке нет ничего про предметную область проектов.
 - Источник правды — `tokens/tokens.json`. `css/shmotka.css` генерируется `npm run build` и коммитится
   (проекты ставят пакет прямо из GitHub-тега, сборки при установке нет). Руками его не править.
-- Проверки: `npm ci && npm run check` — актуальность `css/shmotka.css`, контраст в обеих темах для каждого акцента, тесты.
+- Проверки: `npm ci && npm run check` — актуальность `css/shmotka.css` и `pwa/dist`, контраст в обеих темах для каждого акцента,
+  тесты (в том числе из tarball) и чистый старт примера через `wrangler dev` (нужна сеть для `npm install`).
 - Новый цвет или акцент — только через `tokens/tokens.json`; контраст ниже 4.5:1 для текста CI не пропустит.
 - Шпаргалка `snippets/*.html`: первая строка `<!-- @snippet title="…" about="…" -->`, только классы daisyUI, Tailwind и утилиты Shmotka —
   без `<style>`, hex-цветов и палитры Tailwind (проверяет `test/snippets.test.mjs`). Новый фрагмент сам попадает на витрину.

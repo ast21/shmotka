@@ -245,3 +245,22 @@ test('npx shmotka-pwa копирует скрипт, --check ловит уста
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('страница оболочки React (data-shm-pwa-manual) подключает проверку сама, а не при импорте', (t) => {
+  const run = (manual) => {
+    const probe = `
+      let listeners = 0;
+      globalThis.document = {
+        readyState: 'complete', visibilityState: 'visible',
+        querySelector: (s) => s === '[data-shm-pwa]' ? { dataset: { version: '1' } } : s === '[data-shm-pwa-manual]' ? ${manual ? '{}' : 'null'} : null,
+        addEventListener: () => { listeners++; }, removeEventListener() {},
+      };
+      globalThis.fetch = async () => { throw new Error('offline'); };
+      await import(${JSON.stringify(new URL('../js/pwa.js', import.meta.url).href)});
+      console.log(listeners > 0);
+      process.exit(0);`;
+    return spawnSync(process.execPath, ['--input-type=module', '-e', probe], { encoding: 'utf8' }).stdout.trim();
+  };
+  assert.equal(run(false), 'true', 'обычная разметка работает как раньше');
+  assert.equal(run(true), 'false');
+});

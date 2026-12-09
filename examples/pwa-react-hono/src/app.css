@@ -1,0 +1,6 @@
+@import "tailwindcss" source(none);
+@plugin "daisyui" { themes: false; }
+@import "shmotka";
+@import "shmotka/pwa.css";
+@import "shmotka/fonts";
+@source "./";

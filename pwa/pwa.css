@@ -1,0 +1,3 @@
+/* Классы, из которых собрана shmotka/pwa: Tailwind берёт их в сборку проекта.
+   @import "tailwindcss"; @plugin "daisyui" { themes: false; } @import "shmotka"; @import "shmotka/pwa.css"; */
+@source "./dist";

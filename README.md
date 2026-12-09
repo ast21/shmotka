@@ -9,7 +9,7 @@ Shmotka **не содержит** Tailwind и daisyUI: проект ставит
 ## Подключение
 
 ```bash
-npm i tailwindcss daisyui github:ast21/shmotka#v0.6.1
+npm i tailwindcss daisyui github:ast21/shmotka#v0.10.0
 ```
 
 В главном CSS проекта:
@@ -32,14 +32,14 @@ npm i tailwindcss daisyui github:ast21/shmotka#v0.6.1
 npx shmotka-fonts public/fonts
 ```
 
-Обновление — сменить тег в `package.json` (`#v0.6.1`), `npm i` и `npx shmotka-fonts public/fonts`.
+Обновление — сменить тег в `package.json` (`#v0.10.0`), `npm i` и `npx shmotka-fonts public/fonts`.
 
 **Витрина** со всеми компонентами и фрагментами в обеих темах, переключателем акцента и кнопкой «скопировать код» —
 https://shmotka.pages.dev (собирается `npm run showcase` в `showcase/dist`).
 
 ### Laravel (Vite)
 
-`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.6.1`, в `vite.config.js` — плагин `tailwindcss()`,
+`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.10.0`, в `vite.config.js` — плагин `tailwindcss()`,
 в `resources/css/app.css` — строки выше, шрифты — `npx shmotka-fonts public/fonts`.
 В `layouts/app.blade.php`: `<html data-theme="shmotka-dark" data-accent="finance">` и `@vite('resources/css/app.css')`.
 
@@ -69,6 +69,95 @@ const response = await loader.run(() => fetch('/api/state'));
 
 Используй один экземпляр на страницу. `run()` возвращает результат или повторно выбрасывает
 ошибку запроса. Полоса остаётся видимой, пока выполняется хотя бы один переданный запрос.
+
+### PWA: готовая оболочка (React + Hono)
+
+Целое приложение вместо фрагментов: проект задаёт название, значок, акцент, разделы и пишет свои страницы.
+Минимальный пример с шагами запуска и деплоя — [`examples/pwa-react-hono`](examples/pwa-react-hono). Фрагменты и
+`shmotka/pwa` (раздел ниже) остаются как были: проектам на них переходить не обязательно.
+
+```bash
+npm i github:ast21/shmotka#v0.10.0 react react-dom lucide-react hono
+npm i @block65/webcrypto-web-push          # только если нужны уведомления
+```
+
+```css
+@import "tailwindcss";
+@plugin "daisyui" { themes: false; }
+@import "shmotka";
+@import "shmotka/pwa.css";                  /* классы оболочки */
+```
+
+| Подпуть | Где | Что |
+| --- | --- | --- |
+| `shmotka/pwa/config` | везде | `definePwa({ id, name, accent, icon, menu, dock? })` |
+| `shmotka/pwa/react` | браузер и SSR | `AppShell`, `TopLoader`, `ThemeSwitch`, `ModeMark`, `PushSettings`, `disablePush` |
+| `shmotka/pwa/server` | сервер | `htmlDocument`, `webManifest`, `serviceWorker`, `themeScript` |
+| `shmotka/pwa/push` | сервер | `pushRoutes` (Hono), `d1PushStore`, `sqlPushStore`, `memoryPushStore`, `vapidFromEnv` |
+| `shmotka/pwa/push/client` | браузер | `pushState`, `enablePush`, `disablePush`, `testPush` — для своего экрана |
+| `shmotka/pwa/migrations/push_subscriptions.sql` | база | таблица подписок (SQLite, D1) |
+
+Зависимости `react`, `lucide-react`, `hono` и `@block65/webcrypto-web-push` необязательные: проекту, которому нужна
+только тема, ничего из этого не ставится.
+
+**Конфиг и оболочка**
+
+```tsx
+export const pwa = definePwa({
+  id: 'finance', name: 'Финансы', accent: 'finance', icon: '/icon-192.png',
+  menu: [{ id: 'family', href: '/family', label: 'Семья', icon: Users }],
+  dock: [{ id: 'home', href: '/', label: 'Главная', icon: House }],   // необязательно
+});
+
+<AppShell app={pwa} title={title} version={VERSION} current={path} loading={{ active, done }}>
+  {страница}
+</AppShell>
+```
+
+`id` задаёт имя кеша (`<id>-static-…`) и ключ выбранной темы (`<id>-theme`). Ссылки — обычные `<a href>`:
+свой роутер перехватывает их сам, оболочка о нём не знает. Дополнительно: `menu` и `dock` — когда пункты зависят
+от прав человека, `pending` — подсветка раздела, который ещё открывается, `headerActions`, `menuExtra`,
+`announce` — название нового экрана для скринридера.
+
+`loading.done` растёт только после удачной загрузки: тогда полоса плавно доходит до правого края, при ошибке или
+отмене просто исчезает.
+
+**Сервер.** `htmlDocument` отдаёт `<head>` (акцент, тема до первой отрисовки, манифест, iOS, регистрация service
+worker). `serviceWorker({ app, cacheKey, css, statics })` кеширует **только** перечисленные файлы: страницу,
+`/api/` или чужой адрес в списке он не примет. Страницы и ответы API всегда идут в сеть; без сети — экран «Нет связи».
+`/health` отдаёт `{ "version": "…" }` — по нему приложение узнаёт о новой версии.
+
+**События для проекта**
+
+```js
+addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault(); });      // не обновляться сейчас
+addEventListener('shmotka:open', (e) => { e.preventDefault(); router.go(e.detail.url); }); // нажали на уведомление
+```
+
+**Уведомления (по желанию).** `serviceWorker({ …, push: true })`, маршруты и экран:
+
+```ts
+app.route('/api/push', pushRoutes({
+  user: (c) => c.get('user')?.id,                   // без входа — 401
+  store: (c) => d1PushStore(c.env.DB),              // или свой PushStore: find, save, remove
+  vapid: (c) => vapidFromEnv(c.env),                // нет секретов — уведомления выключены
+  message: { title: 'Тестовое уведомление', body: 'Всё работает.', url: '/notifications' },
+}));
+```
+
+```tsx
+<PushSettings />   // включить, отправить тестовое, отключить
+```
+
+- Ключи: `npx shmotka-vapid`, секреты `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; для каждого окружения своя пара.
+- Тестовое уведомление сервер отправляет через 15 секунд (`waitUntil`, в Workers — не дольше 30 с) на устройство,
+  которое попросило. Личных данных в нём быть не должно: оно видно на заблокированном экране.
+- Каждый видит и меняет только свои подписки. Изменяющие запросы принимаются только со своего источника (`Origin`)
+  и в JSON. Сервер обращается только к службам уведомлений Apple, Google, Mozilla и Microsoft.
+- Подписка принадлежит браузеру. Если на нём вошёл другой человек и открыл настройки, прежняя подписка снимается.
+  Пока он их не открыл, уведомления прежнего ещё приходят — на выходе из аккаунта вызывайте `disablePush()`.
+- Нажатие открывает только адрес своего сайта.
+- iPhone и iPad: iOS 16.4+, только из приложения на экране «Домой».
 
 ### PWA: метка, проверка и обновление
 
@@ -206,9 +295,11 @@ shmotka/
 ├── tokens/tokens.json   единственный источник цветов, шрифтов, скруглений, акцентов
 ├── css/shmotka.css      тема (генерируется из tokens.json, руками не править)
 ├── js/                  telegram.js, pwa.js, menu.js, top-loader.js
+├── pwa/                 оболочка PWA: src (TypeScript) → dist (в git), pwa.css, миграция подписок
 ├── snippets/*.html      шпаргалка готовых фрагментов
 ├── docs/ai.md           правила для нейронок
 │  ── в проект не попадает ──
+├── examples/            пример приложения на оболочке PWA
 ├── showcase/            витрина https://shmotka.pages.dev
 │   ├── build.mjs            собирает dist/ из шпаргалки и правил
 │   ├── app.css              подключает тему так же, как проект

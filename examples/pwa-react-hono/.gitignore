@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+src/build.ts
+public/app.css
+public/assets/
+public/fonts/
