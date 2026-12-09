@@ -178,11 +178,16 @@
   --shadow-lg: var(--shm-shadow-lg);
 }
 
+/* Режим страницы: standalone: — установленное приложение, not-standalone: — вкладка браузера. */
+@custom-variant standalone (@media (display-mode: standalone));
+
 /* Доводка daisyUI под правила системы. */
 @layer utilities {
   .btn:where(:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-info, .btn-success, .btn-warning, .btn-error, .btn-ghost, .btn-link, .btn-soft, .btn-outline, .btn-dash, .btn-active, :disabled, [disabled])) { border-color: var(--shm-border-strong); }
   /* Активный пункт меню — мягкая подложка акцента, а не тёмная заливка neutral. */
   .menu { --menu-active-bg: var(--shm-primary-soft); --menu-active-fg: var(--shm-primary-text); }
+  /* Пункт выше своего текста (min-h-12 на телефоне): содержимое по середине строки, а не у верхнего края. */
+  .menu :where(li:not(.menu-title) > :not(ul, details, .menu-title, .btn)) { align-content: center; }
 }
 
 :root {

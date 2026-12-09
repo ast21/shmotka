@@ -82,11 +82,18 @@ export function build(tokens) {
   // (daisyUI derives it from the button's own fill, which disappears on a white surface).
   const coloured = ['primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error', 'ghost', 'link', 'soft', 'outline', 'dash', 'active']
     .map((m) => `.btn-${m}`).join(', ');
+  // Mode of the page: `standalone:` is the installed app (display-mode: standalone), `not-standalone:` is a browser tab.
+  // Pure CSS: no script, no flash. Used by the mode mark (snippets/17-pwa-mode.html).
+  L.push('/* Режим страницы: standalone: — установленное приложение, not-standalone: — вкладка браузера. */');
+  L.push('@custom-variant standalone (@media (display-mode: standalone));');
+  L.push('');
   L.push('/* Доводка daisyUI под правила системы. */');
   L.push('@layer utilities {');
   L.push(`  .btn:where(:not(${coloured}, :disabled, [disabled])) { border-color: var(--shm-border-strong); }`);
   L.push('  /* Активный пункт меню — мягкая подложка акцента, а не тёмная заливка neutral. */');
   L.push('  .menu { --menu-active-bg: var(--shm-primary-soft); --menu-active-fg: var(--shm-primary-text); }');
+  L.push('  /* Пункт выше своего текста (min-h-12 на телефоне): содержимое по середине строки, а не у верхнего края. */');
+  L.push('  .menu :where(li:not(.menu-title) > :not(ul, details, .menu-title, .btn)) { align-content: center; }');
   L.push('}');
   L.push('');
 
