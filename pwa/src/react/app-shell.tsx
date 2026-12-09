@@ -75,7 +75,7 @@ function AppMenu({ items, current, version, extra }: { items: MenuItem[]; curren
             <span className="flex items-center gap-2 font-medium"><RefreshCw size={16} className="shrink-0 text-muted" />Проверить обновления</span>
             <span data-app-result="" data-state="idle" className="pl-6 text-sm text-muted data-[state=latest]:text-success data-[state=error]:text-warning data-[state=update]:text-primary-text">Нажмите, чтобы проверить</span>
             <span className="mt-1 ml-6 inline-flex items-center gap-1.5 rounded-full border border-line bg-base-200 px-2.5 py-1 font-mono text-xs">
-              <span className="text-success">v{version}</span>
+              <span className="text-success">{`v${version}`}</span>
               <span className="relative inline-grid min-h-3 place-items-center">
                 <span className="group-data-[shm-pwa-state]:invisible"><ModeMark /></span>
                 <span aria-hidden="true" className="absolute inset-0 hidden place-items-center group-data-[shm-pwa-state=checking]:grid"><span className="loading loading-spinner loading-xs motion-reduce:hidden" /><span className="hidden motion-reduce:inline">…</span></span>
