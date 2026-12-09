@@ -178,7 +178,9 @@ export function connectPwa(options = {}) {
 }
 
 // Loaded by <script type="module" src="/pwa.js">: start by itself once the page is parsed.
+// Markup with data-shm-pwa-manual (shmotka/pwa/react) calls connectPwa() itself, after it has drawn the page.
 if (globalThis.document?.querySelector) {
-  if (globalThis.document.readyState === 'loading') globalThis.document.addEventListener('DOMContentLoaded', () => connectPwa());
-  else connectPwa();
+  const start = () => { if (!globalThis.document.querySelector('[data-shm-pwa-manual]')) connectPwa(); };
+  if (globalThis.document.readyState === 'loading') globalThis.document.addEventListener('DOMContentLoaded', start);
+  else start();
 }

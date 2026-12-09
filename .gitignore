@@ -20,3 +20,4 @@ vendor/
 *.log
 
 # css/ is generated but committed: projects install Shmotka straight from a git tag
+pwa/.check-*/

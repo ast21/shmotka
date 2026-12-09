@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pwa-demo",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  // Built files: app.css, assets/client.js, fonts, icons. Everything else goes to the Worker.
+  "assets": { "directory": "./public" },
+  // Push subscriptions. Create with `npx wrangler d1 create pwa-demo` and put its id here.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pwa-demo", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+  // Secrets, not in this file: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
+}

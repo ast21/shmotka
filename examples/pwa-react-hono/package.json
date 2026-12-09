@@ -1,0 +1,35 @@
+{
+  "name": "pwa-react-hono",
+  "version": "0.1.0",
+  "description": "Минимальное приложение на shmotka/pwa: две страницы, React + Hono на Cloudflare Workers, уведомления.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "npm run build && tsc --noEmit",
+    "dev": "npm run build && wrangler dev",
+    "vapid": "shmotka-vapid .dev.vars",
+    "db:migrate:local": "wrangler d1 migrations apply pwa-demo --local",
+    "db:migrate": "wrangler d1 migrations apply pwa-demo --remote",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
+    "hono": "^4.13.19",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shmotka": "github:ast21/shmotka#v0.10.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261120.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "daisyui": "^5.8.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.8",
+    "wrangler": "^4.166.0"
+  }
+}

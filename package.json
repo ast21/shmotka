@@ -1,7 +1,7 @@
 {
   "name": "shmotka",
-  "version": "0.9.0",
-  "description": "Shmotka — тема daisyUI и шпаргалка готовых фрагментов для личных проектов: общий вид, под проект меняется только акцент.",
+  "version": "0.10.0",
+  "description": "Shmotka — тема daisyUI, шпаргалка фрагментов и общая оболочка PWA для личных проектов: общий вид, под проект меняется только акцент.",
   "private": true,
   "type": "module",
   "repository": "github:ast21/shmotka",
@@ -17,8 +17,39 @@
     },
     "./fonts/*": "./fonts/*",
     "./telegram": "./js/telegram.js",
-    "./pwa": "./js/pwa.js",
-    "./menu": "./js/menu.js",
+    "./pwa": {
+      "types": "./js/pwa.d.ts",
+      "default": "./js/pwa.js"
+    },
+    "./pwa/config": {
+      "types": "./pwa/dist/config.d.ts",
+      "default": "./pwa/dist/config.js"
+    },
+    "./pwa/react": {
+      "types": "./pwa/dist/react/index.d.ts",
+      "default": "./pwa/dist/react/index.js"
+    },
+    "./pwa/server": {
+      "types": "./pwa/dist/server/index.d.ts",
+      "default": "./pwa/dist/server/index.js"
+    },
+    "./pwa/push": {
+      "types": "./pwa/dist/push/index.d.ts",
+      "default": "./pwa/dist/push/index.js"
+    },
+    "./pwa/push/client": {
+      "types": "./pwa/dist/push/client.d.ts",
+      "default": "./pwa/dist/push/client.js"
+    },
+    "./pwa/migrations/*": "./pwa/migrations/*",
+    "./pwa.css": {
+      "style": "./pwa/pwa.css",
+      "default": "./pwa/pwa.css"
+    },
+    "./menu": {
+      "types": "./js/menu.d.ts",
+      "default": "./js/menu.js"
+    },
     "./top-loader": "./js/top-loader.js",
     "./tokens.json": "./tokens/tokens.json",
     "./package.json": "./package.json"
@@ -26,29 +57,58 @@
   "bin": {
     "shmotka-fonts": "bin/shmotka-fonts.mjs",
     "shmotka-pwa": "bin/shmotka-pwa.mjs",
-    "shmotka-menu": "bin/shmotka-menu.mjs"
+    "shmotka-menu": "bin/shmotka-menu.mjs",
+    "shmotka-vapid": "bin/shmotka-vapid.mjs"
   },
   "files": [
     "css",
     "fonts",
     "bin",
     "js",
+    "pwa/dist",
+    "pwa/migrations",
+    "pwa/pwa.css",
     "tokens",
     "snippets",
     "docs"
   ],
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-pwa.mjs",
     "showcase": "node showcase/build.mjs",
     "check": "bash scripts/check.sh"
   },
   "peerDependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
     "daisyui": "^5.0.0",
+    "hono": ">=4.0.0",
+    "lucide-react": ">=0.400.0",
+    "react": ">=18.2.0",
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
+    "@block65/webcrypto-web-push": "2.0.0",
     "@tailwindcss/cli": "4.3.3",
+    "@types/react": "19.3.3",
     "daisyui": "5.7.50",
-    "tailwindcss": "4.3.3"
+    "hono": "4.13.19",
+    "lucide-react": "1.89.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "7.0.2"
+  },
+  "peerDependenciesMeta": {
+    "@block65/webcrypto-web-push": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   }
 }
