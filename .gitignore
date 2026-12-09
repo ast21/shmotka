@@ -19,5 +19,6 @@ __pycache__/
 vendor/
 *.log
 
-# css/ is generated but committed: projects install Shmotka straight from a git tag
+# css/ and pwa/dist are generated but committed: projects install Shmotka straight from a git tag
+!pwa/dist/
 pwa/.check-*/

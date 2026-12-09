@@ -51,3 +51,9 @@ test('миграция примера — та же, что в пакете', ()
   assert.equal(read('examples/pwa-react-hono/migrations/0001_push_subscriptions.sql'), read('pwa/migrations/push_subscriptions.sql'));
   assert.ok(read('examples/pwa-react-hono/package.json').includes(`"github:ast21/shmotka#v${JSON.parse(read('package.json')).version}"`));
 });
+
+test('собранный pwa/dist лежит в git: проекты ставят пакет из тега, а не из этой папки', () => {
+  const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+  assert.deepEqual(git('ls-files', '--others', '--ignored', '--exclude-standard', 'pwa/dist'), []);
+  assert.ok(git('ls-files', 'pwa/dist').includes('pwa/dist/react/index.js'));
+});
