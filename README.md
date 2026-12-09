@@ -75,6 +75,7 @@ const response = await loader.run(() => fetch('/api/state'));
 Для сайтов, которые ставятся на телефон (манифест + service worker). Модуль по желанию: подключается и убирается целиком.
 
 - Логотип **PWA** рядом с версией (P и A — цвет текста, W — акцент проекта). Нажатие на версию — «Проверить обновления».
+  При ручной проверке внутри метки появляется индикатор, затем галочка или знак ошибки. Текст результата доступен для скринридера.
   Логотип — [webmaxru/progressive-web-apps-logo](https://github.com/webmaxru/progressive-web-apps-logo), автор разрешает свободно использовать и менять.
 - Сам узнаёт о новой версии: при открытии, при возврате в приложение, раз в 30 минут и когда вернулась сеть.
   Новая версия — когда `/health` отвечает `{ "version": "…" }` не той, что вшита в страницу (`data-version`).
@@ -84,7 +85,7 @@ const response = await loader.run(() => fetch('/api/state'));
 Подключить:
 
 1. Разметка — фрагмент «PWA: версия и обновление» (`snippets/13-pwa.html`): `data-shm-pwa` с `data-version`, кнопка
-   `data-shm-pwa-check`, подпись `data-shm-pwa-status` и плашка `data-shm-pwa-update` (обе с `hidden`), внутри — `data-shm-pwa-latest`
+   `data-shm-pwa-check` с `data-shm-pwa-compact`, область `data-shm-pwa-status` с `sr-only` и плашка `data-shm-pwa-update` с `hidden`, внутри — `data-shm-pwa-latest`
    и кнопка `data-shm-pwa-apply`. Свой адрес проверки — `data-health="/version"`.
 2. Скрипт: `npx shmotka-pwa public/pwa.js` (в CI — то же с `--check`) и `<script type="module" src="/pwa.js"></script>`.
    Можно положить `/pwa.js` в кэш service worker, тогда без сети страница не ругается на скрипт.

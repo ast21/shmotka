@@ -8,8 +8,13 @@ import { connectPwa } from '../js/pwa.js';
 import { ROOT } from '../scripts/lib/tokens.mjs';
 
 function el(dataset = {}, name = '') {
+  const attributes = new Map();
   const self = { dataset, hidden: true, textContent: '', disabled: false };
   self.closest = (sel) => (sel === `[data-shm-pwa-${name}]` ? self : null);
+  self.hasAttribute = (key) => attributes.has(key);
+  self.getAttribute = (key) => attributes.get(key) ?? null;
+  self.setAttribute = (key, value) => attributes.set(key, value);
+  self.removeAttribute = (key) => attributes.delete(key);
   return self;
 }
 
@@ -59,6 +64,32 @@ test('та же версия: плашки нет, по нажатию — «п�
   assert.equal(await pwa.check(true), 'latest');
   assert.equal(env.parts.status.textContent, 'последняя версия');
   assert.equal(env.parts.status.hidden, false);
+});
+
+test('компактная метка показывает ход проверки и результат, текст остаётся в области SR', async (t) => {
+  const env = fakeEnv();
+  const { check, status, update } = env.parts;
+  check.setAttribute('data-shm-pwa-compact', '');
+  status.hidden = false; // sr-only remains in the accessibility tree
+  let resolveLatest;
+  const fetch = () => new Promise((resolve) => { resolveLatest = resolve; });
+  const pwa = env.connect({ fetch });
+  t.after(() => pwa.stop());
+  const result = pwa.check(true);
+  assert.equal(check.dataset.shmPwaState, 'checking');
+  assert.equal(check.getAttribute('aria-busy'), 'true');
+  resolveLatest({ ok: true, json: async () => ({ version: env.latest }) });
+  assert.equal(await result, 'latest');
+  assert.equal(check.dataset.shmPwaState, 'latest');
+  assert.equal(check.getAttribute('aria-busy'), null);
+  assert.equal(status.textContent, 'последняя версия');
+  assert.equal(status.hidden, false);
+  assert.equal(update.hidden, true);
+
+  env.navigator.onLine = false;
+  assert.equal(await pwa.check(true), 'offline');
+  assert.equal(check.dataset.shmPwaState, 'error');
+  assert.equal(status.textContent, 'нет сети');
 });
 
 test('/health спрашивается без кэша и с меткой времени', async (t) => {

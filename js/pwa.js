@@ -47,14 +47,24 @@ export function connectPwa(options = {}) {
   let found = null;
 
   let lastCheck = 0;
+  let pendingVersion;
   let statusTimer;
-  const say = (text, keep = false) => {
-    const status = part('status');
-    if (!status) return;
+  const say = (text, state) => {
     clearTimeout(statusTimer);
-    status.textContent = text;
-    status.hidden = !text;
-    if (text && !keep) statusTimer = setTimeout(() => { status.hidden = true; }, 4000);
+    const status = part('status');
+    const button = part('check');
+    const compact = button?.hasAttribute('data-shm-pwa-compact');
+    if (compact) {
+      if (state) button.dataset.shmPwaState = state;
+      else delete button.dataset.shmPwaState;
+      if (state === 'checking') button.setAttribute('aria-busy', 'true');
+      else button.removeAttribute('aria-busy');
+    }
+    if (status) {
+      status.textContent = text;
+      if (!compact) status.hidden = !text;
+    }
+    if (text && state !== 'checking') statusTimer = setTimeout(() => say(''), compact ? 2000 : 4000);
   };
 
   async function latest() {
@@ -69,15 +79,15 @@ export function connectPwa(options = {}) {
   /** @returns {Promise<'update'|'latest'|'offline'|'error'>} */
   async function check(manual = false) {
     if (nav && nav.onLine === false) {
-      if (manual) say('нет сети');
+      if (manual) say('нет сети', 'error');
       return 'offline';
     }
     lastCheck = Date.now();
-    if (manual) say('проверяю…', true);
+    if (manual) say('проверяю…', 'checking');
     try {
-      const v = await latest();
+      const v = await (pendingVersion ??= latest().finally(() => { pendingVersion = undefined; }));
       if (v === current) {
-        if (manual) say('последняя версия');
+        if (manual) say('последняя версия', 'latest');
         return 'latest';
       }
       found = v;
@@ -85,7 +95,7 @@ export function connectPwa(options = {}) {
       say('');
       return 'update';
     } catch {
-      if (manual) say('не удалось проверить');
+      if (manual) say('не удалось проверить', 'error');
       return 'error';
     }
   }
@@ -125,7 +135,10 @@ export function connectPwa(options = {}) {
 
   const onClick = (e) => {
     const t = e.target;
-    if (t?.closest?.('[data-shm-pwa-check]')) check(true);
+    const checkButton = t?.closest?.('[data-shm-pwa-check]');
+    if (checkButton) {
+      if (checkButton.dataset.shmPwaState !== 'checking') check(true);
+    }
     else if (t?.closest?.('[data-shm-pwa-apply]')) update();
   };
   const onVisible = () => { if (doc.visibilityState === 'visible' && Date.now() - lastCheck > MINUTE) check(); };
