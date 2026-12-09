@@ -101,6 +101,25 @@ test('/health спрашивается без кэша и с меткой вре
   assert.equal(env.requests[0].init.cache, 'no-store');
 });
 
+test('зависшая проверка общая для одновременных запросов и доступна для повтора после тайм-аута', async (t) => {
+  const env = fakeEnv();
+  let requests = 0;
+  const fetch = async (_url, { signal }) => {
+    requests++;
+    if (requests > 1) return { ok: true, json: async () => ({ version: env.latest }) };
+    return new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    });
+  };
+  const pwa = env.connect({ fetch, checkTimeout: 5 });
+  t.after(() => pwa.stop());
+  const checking = pwa.check(true);
+  assert.equal(requests, 1, 'ручная проверка присоединилась к фоновой');
+  assert.equal(await checking, 'error');
+  assert.equal(await pwa.check(true), 'latest');
+  assert.equal(requests, 2);
+});
+
 test('новая версия на сервере — плашка с её номером', async (t) => {
   const env = fakeEnv({ latest: '1.3.0' });
   const pwa = env.connect();

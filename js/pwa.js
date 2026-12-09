@@ -24,6 +24,7 @@ const MINUTE = 60 * 1000;
  * @param {any} [options.window] куда вешать online/shmotka:pwa-update (по умолчанию globalThis)
  * @param {number} [options.interval=30 мин] как часто проверять, пока приложение открыто
  * @param {number} [options.waitWorker=5000] сколько ждать новый service worker перед перезагрузкой, мс
+ * @param {number} [options.checkTimeout=10000] сколько ждать ответ с версией, мс
  * @returns {{ check(manual?: boolean): Promise<string>, update(): Promise<boolean>, stop(): void } | null}
  */
 export function connectPwa(options = {}) {
@@ -35,6 +36,7 @@ export function connectPwa(options = {}) {
     window: win = globalThis,
     interval = 30 * MINUTE,
     waitWorker = 5000,
+    checkTimeout = 10_000,
   } = options;
   const root = doc?.querySelector('[data-shm-pwa]');
   if (!root || !get) return null;
@@ -69,11 +71,19 @@ export function connectPwa(options = {}) {
 
   async function latest() {
     const sep = health.includes('?') ? '&' : '?';
-    const res = await get(`${health}${sep}t=${Date.now()}`, { cache: 'no-store', credentials: 'same-origin' });
-    if (!res.ok) throw new Error(`health ${res.status}`);
-    const body = await res.json();
-    if (typeof body?.version !== 'string') throw new Error('no version');
-    return body.version;
+    const request = new AbortController();
+    const timeout = setTimeout(() => request.abort(), checkTimeout);
+    try {
+      const res = await get(`${health}${sep}t=${Date.now()}`, {
+        cache: 'no-store', credentials: 'same-origin', signal: request.signal,
+      });
+      if (!res.ok) throw new Error(`health ${res.status}`);
+      const body = await res.json();
+      if (typeof body?.version !== 'string') throw new Error('no version');
+      return body.version;
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   /** @returns {Promise<'update'|'latest'|'offline'|'error'>} */
