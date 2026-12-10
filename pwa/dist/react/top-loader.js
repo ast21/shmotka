@@ -8,9 +8,15 @@ export function nextRun(run, active, done) {
         return run;
     return { ...run, phase: done === run.since ? 'off' : 'finishing' };
 }
+export function TopLoader(props) {
+    if (props.variant === 'laser') {
+        return props.active ? _jsx("progress", { "aria-label": props.label ?? 'Загрузка', className: "progress progress-primary fixed inset-x-0 top-[env(safe-area-inset-top)] z-10 h-0.5 w-full rounded-none motion-reduce:animate-none" }) : null;
+    }
+    return _jsx(ProgressLoader, { active: props.active, done: props.done, label: props.label });
+}
 /** The line at the top: creeps towards 90% while something loads, runs to the right edge only after a success.
  *  daisyUI moves the value with a .3s transition and switches it off for prefers-reduced-motion. */
-export function TopLoader({ active, done, label = 'Загрузка' }) {
+function ProgressLoader({ active, done, label = 'Загрузка' }) {
     const bar = useRef(null);
     const name = useRef(label);
     if (active)

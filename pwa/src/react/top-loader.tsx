@@ -11,14 +11,26 @@ export function nextRun(run: Run, active: boolean, done: number): Run {
 
 export type TopLoaderProps = {
   active: boolean;
+  label?: string;
+} & ({
+  variant: 'laser';
+} | {
+  variant?: 'progress';
   /** Count of successful loads. Raise it when one ends well: only then does the line run to the end. */
   done: number;
-  label?: string;
-};
+});
+
+export function TopLoader(props: TopLoaderProps) {
+  if (props.variant === 'laser') {
+    return props.active ? <progress aria-label={props.label ?? 'Загрузка'}
+      className="progress progress-primary fixed inset-x-0 top-[env(safe-area-inset-top)] z-10 h-0.5 w-full rounded-none motion-reduce:animate-none" /> : null;
+  }
+  return <ProgressLoader active={props.active} done={props.done} label={props.label} />;
+}
 
 /** The line at the top: creeps towards 90% while something loads, runs to the right edge only after a success.
  *  daisyUI moves the value with a .3s transition and switches it off for prefers-reduced-motion. */
-export function TopLoader({ active, done, label = 'Загрузка' }: TopLoaderProps) {
+function ProgressLoader({ active, done, label = 'Загрузка' }: Extract<TopLoaderProps, { done: number }>) {
   const bar = useRef<HTMLProgressElement>(null);
   const name = useRef(label);
   if (active) name.current = label;

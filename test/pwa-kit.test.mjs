@@ -7,7 +7,7 @@ import { House, Bell } from 'lucide-react';
 import { html } from 'hono/html';
 import { definePwa } from '../pwa/dist/config.js';
 import { htmlDocument, webManifest, serviceWorker, THEME_COLORS } from '../pwa/dist/server/index.js';
-import { AppShell, ModeMark, nextRun } from '../pwa/dist/react/index.js';
+import { AppShell, ModeMark, TopLoader, nextRun } from '../pwa/dist/react/index.js';
 import { loadTokens } from '../scripts/lib/tokens.mjs';
 
 const app = definePwa({
@@ -222,4 +222,13 @@ test('лоадер: до конца только после успеха; нов
   const again = nextRun(finishing, true, 1);
   assert.deepEqual([again.phase, again.id], ['loading', finishing.id + 1]);
   assert.equal(nextRun(again, false, 1).phase, 'off');
+});
+
+test('лазер показывает неопределённый прогресс только во время запроса', () => {
+  const render = (active) => renderToStaticMarkup(h(TopLoader, { variant: 'laser', active, label: 'Открывается раздел' }));
+  assert.equal(render(false), '');
+  const markup = render(true);
+  assert.match(markup, /<progress\b/);
+  assert.match(markup, /aria-label="Открывается раздел"/);
+  assert.doesNotMatch(markup, /\bvalue=/);
 });
