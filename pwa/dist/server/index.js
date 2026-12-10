@@ -45,6 +45,7 @@ export function webManifest(app) {
         display: 'standalone',
         background_color: THEME_COLORS.dark,
         theme_color: THEME_COLORS.dark,
+        screenshots: app.screenshots,
         icons: app.icons ?? [{ src: app.icon, sizes: '192x192', type: 'image/png' }],
     };
 }
