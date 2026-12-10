@@ -4,7 +4,7 @@ import type { HtmlEscapedString } from 'hono/utils/html';
 import { THEME_COLORS, themeKey, themeScript } from '../theme.js';
 import type { PwaConfig } from '../config.js';
 
-export { definePwa, type PwaConfig, type MenuItem, type Accent, type ManifestIcon } from '../config.js';
+export { definePwa, type PwaConfig, type MenuItem, type Accent, type ManifestIcon, type ManifestScreenshot } from '../config.js';
 export { THEME_COLORS, themeKey, themeScript } from '../theme.js';
 export { serviceWorker, type ServiceWorkerOptions } from './sw.js';
 
