@@ -143,7 +143,7 @@ export function AppShell({
   const tabs = dock || [];
   return <div ref={root} data-shm-pwa="" data-shm-pwa-manual="" data-version={version} data-health={healthUrl} aria-busy={busy || undefined}>
     <div id="shm-screen" className={`mx-auto flex max-w-5xl flex-col gap-5 px-4 ${tabs.length ? 'pb-[calc(env(safe-area-inset-bottom)+6rem)]' : 'pb-[calc(env(safe-area-inset-bottom)+1.5rem)]'}`}>
-      <header className="navbar sticky top-0 z-[5] -mx-4 w-auto min-h-0 gap-2 border-b border-line bg-base-100 px-4 pb-0 pt-[env(safe-area-inset-top)]">
+      <header className="navbar sticky top-0 z-[5] -mx-4 w-auto min-h-0 gap-2 border-b border-line bg-base-100 px-4 pb-1 pt-[calc(env(safe-area-inset-top)+var(--spacing))]">
         <div className="navbar-start min-w-0 flex-1">
           <h1 className="truncate font-display text-xl font-bold">{title}</h1>
         </div>

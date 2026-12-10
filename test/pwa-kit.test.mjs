@@ -164,6 +164,7 @@ const shell = (props = {}) => renderToStaticMarkup(h(AppShell, { app, title: 'Г
 test('оболочка: закреплённая шапка, меню справа, темы, версия с WEB/PWA, плашка обновления', () => {
   const out = shell({ headerActions: h('a', { href: '/x' }, 'действие'), menuExtra: h('p', null, 'своё в меню') });
   assert.match(out, /<header class="navbar sticky top-0 /);
+  assert.ok(out.includes('pb-1 pt-[calc(env(safe-area-inset-top)+var(--spacing))]'));
   for (const part of ['data-shm-pwa="" data-shm-pwa-manual="" data-version="1.2.3"', '<dialog id="app-menu" data-shm-menu="" class="modal modal-end"',
     'data-shm-menu-open="app-menu"', 'data-shm-pwa-check="" data-shm-pwa-compact=""', 'data-shm-pwa-update="" hidden=""', 'data-shm-pwa-apply',
     '>v1.2.3<', '<input type="radio" data-theme-choice=""', 'value="system"', 'value="dark"', 'своё в меню', 'действие', '<main id="shm-content" class="flex flex-col gap-5"><p>экран</p></main>']) {

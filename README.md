@@ -9,7 +9,7 @@ Shmotka **не содержит** Tailwind и daisyUI: проект ставит
 ## Подключение
 
 ```bash
-npm i tailwindcss daisyui github:ast21/shmotka#v0.10.0
+npm i tailwindcss daisyui github:ast21/shmotka#v0.10.1
 ```
 
 В главном CSS проекта:
@@ -32,14 +32,14 @@ npm i tailwindcss daisyui github:ast21/shmotka#v0.10.0
 npx shmotka-fonts public/fonts
 ```
 
-Обновление — сменить тег в `package.json` (`#v0.10.0`), `npm i` и `npx shmotka-fonts public/fonts`.
+Обновление — сменить тег в `package.json` (`#v0.10.1`), `npm i` и `npx shmotka-fonts public/fonts`.
 
 **Витрина** со всеми компонентами и фрагментами в обеих темах, переключателем акцента и кнопкой «скопировать код» —
 https://shmotka.pages.dev (собирается `npm run showcase` в `showcase/dist`).
 
 ### Laravel (Vite)
 
-`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.10.0`, в `vite.config.js` — плагин `tailwindcss()`,
+`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.10.1`, в `vite.config.js` — плагин `tailwindcss()`,
 в `resources/css/app.css` — строки выше, шрифты — `npx shmotka-fonts public/fonts`.
 В `layouts/app.blade.php`: `<html data-theme="shmotka-dark" data-accent="finance">` и `@vite('resources/css/app.css')`.
 
@@ -77,7 +77,7 @@ const response = await loader.run(() => fetch('/api/state'));
 `shmotka/pwa` (раздел ниже) остаются как были: проектам на них переходить не обязательно.
 
 ```bash
-npm i github:ast21/shmotka#v0.10.0 react react-dom lucide-react hono
+npm i github:ast21/shmotka#v0.10.1 react react-dom lucide-react hono
 npm i @block65/webcrypto-web-push          # только если нужны уведомления
 ```
 
