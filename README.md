@@ -1,6 +1,6 @@
 # Shmotka
 
-Тема и шпаргалка готовых фрагментов [daisyUI](https://daisyui.com) для моих личных проектов: IdeaHub, Искра, Личные финансы и всё новое.
+Тема [daisyUI](https://daisyui.com), шпаргалка готовых фрагментов и оболочка PWA для моих личных проектов: IdeaHub, Искра, Личные финансы и всё новое.
 Один набор токенов — общий вид у всех проектов, под проект меняется только цвет акцента.
 Тёмная тема — основа, светлая выведена из неё.
 
@@ -9,7 +9,7 @@ Shmotka **не содержит** Tailwind и daisyUI: проект ставит
 ## Подключение
 
 ```bash
-npm i tailwindcss daisyui github:ast21/shmotka#v0.12.0
+npm i tailwindcss daisyui github:ast21/shmotka#v0.12.1
 ```
 
 В главном CSS проекта:
@@ -32,14 +32,14 @@ npm i tailwindcss daisyui github:ast21/shmotka#v0.12.0
 npx shmotka-fonts public/fonts
 ```
 
-Обновление — сменить тег в `package.json` (`#v0.12.0`), `npm i` и `npx shmotka-fonts public/fonts`.
+Обновление — сменить тег в `package.json` (`#v0.12.1`), `npm i` и `npx shmotka-fonts public/fonts`.
 
-**Витрина** со всеми компонентами и фрагментами в обеих темах, переключателем акцента и кнопкой «скопировать код» —
-https://shmotka.pages.dev (собирается `npm run showcase` в `showcase/dist`).
+**Витрина и документация** с инструкциями подключения, фрагментами в обеих темах, переключателем акцента
+и кнопкой «Скопировать» — https://shmotka.pages.dev (собирается `npm run showcase` в `showcase/dist`).
 
 ### Laravel (Vite)
 
-`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.12.0`, в `vite.config.js` — плагин `tailwindcss()`,
+`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.12.1`, в `vite.config.js` — плагин `tailwindcss()`,
 в `resources/css/app.css` — строки выше, шрифты — `npx shmotka-fonts public/fonts`.
 В `layouts/app.blade.php`: `<html data-theme="shmotka-dark" data-accent="finance">` и `@vite('resources/css/app.css')`.
 
@@ -77,7 +77,7 @@ const response = await loader.run(() => fetch('/api/state'));
 `shmotka/pwa` (раздел ниже) остаются как были: проектам на них переходить не обязательно.
 
 ```bash
-npm i github:ast21/shmotka#v0.12.0 react react-dom lucide-react hono
+npm i github:ast21/shmotka#v0.12.1 react react-dom lucide-react hono
 npm i @block65/webcrypto-web-push          # только если нужны уведомления
 ```
 
@@ -201,9 +201,9 @@ addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault();
 
 Убрать: разметку с `data-shm-pwa*`, тег `<script src="/pwa.js">`, файл `public/pwa.js`, шаг `shmotka-pwa` в сборке и `/pwa.js` из кэша service worker.
 
-### Меню приложения: правый drawer
+### Меню на собственном HTML
 
-Одно меню на все проекты: кнопка-бургер в шапке открывает панель справа во всю высоту экрана.
+В готовых HTML-фрагментах кнопка-бургер в шапке открывает панель справа во всю высоту экрана.
 Короткий пример — [`examples/snippets/pwa/15-pwa-menu.html`](examples/snippets/pwa/15-pwa-menu.html), длинный — [`examples/snippets/pwa/16-menu-long.html`](examples/snippets/pwa/16-menu-long.html).
 Нижней выезжающей панели в контракте нет: на телефоне и на компьютере меню одинаковое.
 
@@ -212,7 +212,7 @@ addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault();
 | Нужно | Берите |
 | --- | --- |
 | Разделы приложения из бургера, настройки, версия и проверка обновлений — от пары пунктов до нескольких десятков | это меню (правый drawer) |
-| Основные 3–5 разделов, которые должны быть под рукой всегда | `dock` внизу на телефоне, боковая колонка на компьютере (`snippets/12-mobile.html`, `02-page-sidebar.html`) |
+| Основные 3–5 разделов, которые должны быть под рукой всегда | `dock` внизу на телефоне, боковая колонка на компьютере (`examples/snippets/layouts/12-mobile.html`, `02-page-sidebar.html` в той же папке) |
 | Пара действий над одной записью | `dropdown` у самой записи |
 | Форма или подтверждение | `modal` |
 

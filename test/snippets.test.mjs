@@ -19,7 +19,9 @@ test('якоря сниппетов сохраняются после перен
     assert.ok(ids.includes(id), id);
   }
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ['start', 'ai', 'accent', 'accent-color']) assert.ok(!ids.includes(id), id);
+  for (const id of ['start', 'telegram', 'pwa-react', 'pwa-html', 'ai', 'accent', 'accent-color']) {
+    assert.ok(!ids.includes(id), id);
+  }
 });
 
 test('фрагменты без своих стилей и сырых цветов', () => {
@@ -40,6 +42,11 @@ test('витрина собирается со всеми фрагментами
   const css = readFileSync(join(dist, 'app.css'), 'utf8');
   for (const s of snippets) assert.ok(html.includes(`id="${s.id}"`), `нет раздела ${s.id}`);
   assert.ok(html.includes('Правила для нейронки'));
+  const page = html.replace(/<template\b[\s\S]*?<\/template>/g, "");
+  const ids = new Set([...page.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
+  for (const [, anchor] of page.matchAll(/\bhref="#([^"]+)"/g)) {
+    assert.ok(ids.has(anchor), `нет цели ссылки #${anchor}`);
+  }
   for (const cls of ['bg-heat-3', 'drawer-toggle', 'radial-progress', 'timeline', 'dock', 'filter', 'menu-active']) {
     assert.ok(css.includes(cls), `в CSS витрины нет ${cls}`);
   }
