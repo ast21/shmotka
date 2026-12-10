@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { connectMenu } from '../js/menu.js';
+import { connectMenu } from '../pwa/src/browser/menu.js';
 import { ROOT } from '../scripts/lib/tokens.mjs';
 import { readSnippets } from '../showcase/build.mjs';
 
@@ -178,13 +178,13 @@ test('метка режима: WEB во вкладке и логотип PWA в 
 
 test('shmotka-menu копирует скрипт, --check замечает чужую копию', () => {
   const dir = mkdtempSync(join(tmpdir(), 'shmotka-menu-'));
-  const bin = join(ROOT, 'bin', 'shmotka-menu.mjs');
+  const bin = join(ROOT, 'pwa', 'cli', 'shmotka-menu.mjs');
   const run = (...args) => spawnSync(process.execPath, [bin, ...args], { cwd: dir, encoding: 'utf8' });
   try {
     assert.equal(run('public/menu.js', '--check').status, 1);
     assert.equal(run('public/menu.js').status, 0);
     assert.equal(run('public/menu.js', '--check').status, 0);
-    assert.equal(readFileSync(join(dir, 'public', 'menu.js'), 'utf8'), readFileSync(join(ROOT, 'js', 'menu.js'), 'utf8'));
+    assert.equal(readFileSync(join(dir, 'public', 'menu.js'), 'utf8'), readFileSync(join(ROOT, 'pwa', 'src', 'browser', 'menu.js'), 'utf8'));
     writeFileSync(join(dir, 'public', 'menu.js'), 'old');
     assert.equal(run('public/menu.js', '--check').status, 1);
     assert.equal(run().status, 2);

@@ -1,15 +1,15 @@
-// Builds css/shmotka.css from tokens/tokens.json.
+// Builds theme/shmotka.css from theme/tokens.json.
 //   node scripts/build.mjs          write the file
 //   node scripts/build.mjs --check  fail if the committed file is out of date
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, loadTokens } from './lib/tokens.mjs';
 
-const OUT = join(ROOT, 'css', 'shmotka.css');
+const OUT = join(ROOT, 'theme', 'shmotka.css');
 
 export function build(tokens) {
   const L = [];
-  L.push('/* Shmotka — сгенерировано из tokens/tokens.json скриптом scripts/build.mjs. Не править руками. */');
+  L.push('/* Shmotka — сгенерировано из theme/tokens.json скриптом scripts/build.mjs. Не править руками. */');
   L.push('/* Подключение: @import "tailwindcss"; @plugin "daisyui" { themes: false; } @import "shmotka"; */');
   L.push('');
 
@@ -83,7 +83,7 @@ export function build(tokens) {
   const coloured = ['primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error', 'ghost', 'link', 'soft', 'outline', 'dash', 'active']
     .map((m) => `.btn-${m}`).join(', ');
   // Mode of the page: `standalone:` is the installed app (display-mode: standalone), `not-standalone:` is a browser tab.
-  // Pure CSS: no script, no flash. Used by the mode mark (snippets/17-pwa-mode.html).
+  // Pure CSS: no script, no flash. Used by the mode mark (examples/snippets/pwa/17-pwa-mode.html).
   L.push('/* Режим страницы: standalone: — установленное приложение, not-standalone: — вкладка браузера. */');
   L.push('@custom-variant standalone (@media (display-mode: standalone));');
   L.push('');
@@ -119,12 +119,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     let current = '';
     try { current = readFileSync(OUT, 'utf8'); } catch {}
     if (current !== css) {
-      console.error('css/shmotka.css устарел: запустите npm run build и закоммитьте результат.');
+      console.error('theme/shmotka.css устарел: запустите npm run build и закоммитьте результат.');
       process.exit(1);
     }
-    console.log('css/shmotka.css актуален');
+    console.log('theme/shmotka.css актуален');
   } else {
-    mkdirSync(join(ROOT, 'css'), { recursive: true });
+    mkdirSync(join(ROOT, 'theme'), { recursive: true });
     writeFileSync(OUT, css);
     console.log(`Записан ${OUT}`);
   }

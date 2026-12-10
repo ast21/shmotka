@@ -3,7 +3,7 @@
 //   npx shmotka-vapid                      print the keys
 //   npx shmotka-vapid .dev.vars            append them to a local env file that has none yet
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { generateVapidKeys } from '../pwa/dist/push/keys.js';
+import { generateVapidKeys } from '../dist/push/keys.js';
 
 const dest = process.argv[2];
 const { publicKey, privateKey } = await generateVapidKeys();

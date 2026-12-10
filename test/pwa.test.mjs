@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { connectPwa } from '../js/pwa.js';
+import { connectPwa } from '../pwa/src/browser/pwa.js';
 import { ROOT } from '../scripts/lib/tokens.mjs';
 
 function el(dataset = {}, name = '') {
@@ -232,12 +232,12 @@ test('проект может отменить обновление событи
 
 test('npx shmotka-pwa копирует скрипт, --check ловит устаревший', () => {
   const dir = mkdtempSync(join(tmpdir(), 'shmotka-pwa-'));
-  const bin = join(ROOT, 'bin', 'shmotka-pwa.mjs');
+  const bin = join(ROOT, 'pwa', 'cli', 'shmotka-pwa.mjs');
   const file = join(dir, 'public', 'pwa.js');
   try {
     assert.equal(spawnSync(process.execPath, [bin, file, '--check']).status, 1, 'файла ещё нет');
     assert.equal(spawnSync(process.execPath, [bin, file]).status, 0);
-    assert.deepEqual(readFileSync(file), readFileSync(join(ROOT, 'js', 'pwa.js')));
+    assert.deepEqual(readFileSync(file), readFileSync(join(ROOT, 'pwa', 'src', 'browser', 'pwa.js')));
     assert.equal(spawnSync(process.execPath, [bin, file, '--check']).status, 0);
     writeFileSync(file, '// old');
     assert.equal(spawnSync(process.execPath, [bin, file, '--check']).status, 1);
@@ -256,7 +256,7 @@ test('страница оболочки React (data-shm-pwa-manual) подклю
         addEventListener: () => { listeners++; }, removeEventListener() {},
       };
       globalThis.fetch = async () => { throw new Error('offline'); };
-      await import(${JSON.stringify(new URL('../js/pwa.js', import.meta.url).href)});
+      await import(${JSON.stringify(new URL('../pwa/src/browser/pwa.js', import.meta.url).href)});
       console.log(listeners > 0);
       process.exit(0);`;
     return spawnSync(process.execPath, ['--input-type=module', '-e', probe], { encoding: 'utf8' }).stdout.trim();

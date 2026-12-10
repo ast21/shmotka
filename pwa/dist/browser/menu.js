@@ -1,4 +1,4 @@
-// Shmotka × меню: правый drawer, который открывается кнопкой-бургером (snippets/15-pwa-menu.html, 16-menu-long.html).
+// Shmotka × меню: правый drawer, который открывается кнопкой-бургером (examples/snippets/pwa/15-pwa-menu.html, 16-menu-long.html).
 // Разметка — обычный <dialog class="modal modal-end" data-shm-menu>, этот файл только оживляет её по data-атрибутам.
 // Сайт отдаёт его как /menu.js (npx shmotka-menu public/menu.js) и подключает:
 //

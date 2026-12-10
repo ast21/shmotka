@@ -4,8 +4,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Check, RefreshCw, TriangleAlert, X } from 'lucide-react';
 // The drawer opens by the burger, returns focus and scrolls to the current item.
-import '../../../js/menu.js';
-import { connectPwa } from '../../../js/pwa.js';
+import '../browser/menu.js';
+import { connectPwa } from '../browser/pwa.js';
 import type { MenuItem, PwaConfig } from '../config.js';
 import { EYEBROW, ThemeSwitch } from './theme-switch.js';
 import { Breadcrumbs, type Breadcrumb } from './breadcrumbs.js';

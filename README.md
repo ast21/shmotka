@@ -9,7 +9,7 @@ Shmotka **не содержит** Tailwind и daisyUI: проект ставит
 ## Подключение
 
 ```bash
-npm i tailwindcss daisyui github:ast21/shmotka#v0.11.1
+npm i tailwindcss daisyui github:ast21/shmotka#v0.12.0
 ```
 
 В главном CSS проекта:
@@ -32,14 +32,14 @@ npm i tailwindcss daisyui github:ast21/shmotka#v0.11.1
 npx shmotka-fonts public/fonts
 ```
 
-Обновление — сменить тег в `package.json` (`#v0.11.1`), `npm i` и `npx shmotka-fonts public/fonts`.
+Обновление — сменить тег в `package.json` (`#v0.12.0`), `npm i` и `npx shmotka-fonts public/fonts`.
 
 **Витрина** со всеми компонентами и фрагментами в обеих темах, переключателем акцента и кнопкой «скопировать код» —
 https://shmotka.pages.dev (собирается `npm run showcase` в `showcase/dist`).
 
 ### Laravel (Vite)
 
-`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.11.1`, в `vite.config.js` — плагин `tailwindcss()`,
+`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.12.0`, в `vite.config.js` — плагин `tailwindcss()`,
 в `resources/css/app.css` — строки выше, шрифты — `npx shmotka-fonts public/fonts`.
 В `layouts/app.blade.php`: `<html data-theme="shmotka-dark" data-accent="finance">` и `@vite('resources/css/app.css')`.
 
@@ -58,7 +58,7 @@ connectTelegram({ telegramAccent: false });  // акцент проекта, т�
 ### Верхний индикатор загрузки
 
 Тонкая полоса из Inbox появляется сверху, пока приложение ждёт данные. Возьми разметку
-`<progress>` из `snippets/14-top-loader.html` и передай её в модуль:
+`<progress>` из `examples/snippets/pwa/14-top-loader.html` и передай её в модуль:
 
 ```js
 import { createTopLoader } from 'shmotka/top-loader';
@@ -77,7 +77,7 @@ const response = await loader.run(() => fetch('/api/state'));
 `shmotka/pwa` (раздел ниже) остаются как были: проектам на них переходить не обязательно.
 
 ```bash
-npm i github:ast21/shmotka#v0.11.1 react react-dom lucide-react hono
+npm i github:ast21/shmotka#v0.12.0 react react-dom lucide-react hono
 npm i @block65/webcrypto-web-push          # только если нужны уведомления
 ```
 
@@ -188,7 +188,7 @@ app.route('/api/push', pushRoutes({
 
 Подключить:
 
-1. Разметка — фрагмент «PWA: версия и обновление» (`snippets/13-pwa.html`): `data-shm-pwa` с `data-version`, кнопка
+1. Разметка — фрагмент «PWA: версия и обновление» (`examples/snippets/pwa/13-pwa.html`): `data-shm-pwa` с `data-version`, кнопка
    `data-shm-pwa-check` с `data-shm-pwa-compact`, область `data-shm-pwa-status` с `sr-only` и плашка `data-shm-pwa-update` с `hidden`, внутри — `data-shm-pwa-latest`
    и кнопка `data-shm-pwa-apply`. Свой адрес проверки — `data-health="/version"`.
 2. Скрипт: `npx shmotka-pwa public/pwa.js` (в CI — то же с `--check`) и `<script type="module" src="/pwa.js"></script>`.
@@ -204,7 +204,7 @@ addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault();
 ### Меню приложения: правый drawer
 
 Одно меню на все проекты: кнопка-бургер в шапке открывает панель справа во всю высоту экрана.
-Короткий пример — [`snippets/15-pwa-menu.html`](snippets/15-pwa-menu.html), длинный — [`snippets/16-menu-long.html`](snippets/16-menu-long.html).
+Короткий пример — [`examples/snippets/pwa/15-pwa-menu.html`](examples/snippets/pwa/15-pwa-menu.html), длинный — [`examples/snippets/pwa/16-menu-long.html`](examples/snippets/pwa/16-menu-long.html).
 Нижней выезжающей панели в контракте нет: на телефоне и на компьютере меню одинаковое.
 
 **Когда это меню, а когда что-то другое:**
@@ -248,7 +248,7 @@ addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault();
 
 Там, где метка помечает, как открыта страница (у версии, в плашке обновления, в меню), показывается:
 во вкладке браузера — Lucide Globe и **WEB**, в установленном приложении — логотип **PWA**.
-Разметка — [`snippets/17-pwa-mode.html`](snippets/17-pwa-mode.html), оба варианта лежат в ней рядом, а виден нужный.
+Разметка — [`examples/snippets/pwa/17-pwa-mode.html`](examples/snippets/pwa/17-pwa-mode.html), оба варианта лежат в ней рядом, а виден нужный.
 
 Переключает чистый CSS (`display-mode: standalone`) — вариантом `standalone:` из темы
 (`standalone:hidden`, `hidden standalone:inline-flex`, `not-standalone:…`). Скрипта нет, поэтому нет и мигания.
@@ -285,7 +285,7 @@ media-запрос не сработает.
 }
 ```
 
-Правило: акцент на фоне — не меньше 4.5:1 в обеих темах. Новый пресет добавляется в `tokens/tokens.json` — проверка контраста в CI проверит его сама.
+Правило: акцент на фоне — не меньше 4.5:1 в обеих темах. Новый пресет добавляется в `theme/tokens.json` — проверка контраста в CI проверит его сама.
 
 ## Что даёт Shmotka
 
@@ -297,7 +297,7 @@ media-запрос не сработает.
 - **CSS-переменные** `--shm-*` для своих стилей: `--shm-bg`, `--shm-surface`, `--shm-fg-muted`, `--shm-primary-soft`, `--shm-sidebar-w`…
 
 - **Доводка daisyUI** под правила системы: у обычной кнопки рамка как у полей, активный пункт меню — мягкая подложка акцента.
-- **Шпаргалка** `snippets/*.html` — готовые фрагменты только на классах daisyUI и Tailwind: компоненты, страница с боковым меню,
+- **Шпаргалка** `examples/snippets/` — готовые фрагменты только на классах daisyUI и Tailwind: компоненты, страница с боковым меню,
   документ со скрываемыми оглавлением и панелью, счётчики, статусы и фильтры, прогресс (полоса, сегменты, кольцо, этапы),
   карта активности, переключатель вида, пустое состояние, уведомление, история версий, мобильный экран.
 - **Правила для нейронок** `docs/ai.md` — скопируйте в `CLAUDE.md` проекта (или сошлитесь на `node_modules/shmotka/docs/ai.md`).
@@ -306,25 +306,21 @@ media-запрос не сработает.
 
 ```
 shmotka/
-│  ── пакет: только это получает проект при npm i (поле "files" в package.json) ──
-├── tokens/tokens.json   единственный источник цветов, шрифтов, скруглений, акцентов
-├── css/shmotka.css      тема (генерируется из tokens.json, руками не править)
-├── js/                  telegram.js, pwa.js, menu.js, top-loader.js
-├── pwa/                 оболочка PWA: src (TypeScript) → dist (в git), pwa.css, миграция подписок
-├── snippets/*.html      шпаргалка готовых фрагментов
-├── docs/ai.md           правила для нейронок
-│  ── в проект не попадает ──
-├── examples/            пример приложения на оболочке PWA
-├── showcase/            витрина https://shmotka.pages.dev
-│   ├── build.mjs            собирает dist/ из шпаргалки и правил
-│   ├── app.css              подключает тему так же, как проект
-│   └── dist/                готовый сайт (не в git)
-├── scripts/             инструменты темы
-│   ├── build.mjs            tokens.json → css/shmotka.css (npm run build)
-│   ├── check-contrast.mjs   контраст 4.5:1 / 3:1 в обеих темах для каждого акцента
-│   ├── lib/tokens.mjs       общая цветовая математика
-│   └── check.sh             все проверки (npm run check, его же запускает CI)
-└── test/                цвета, Telegram, правила шпаргалки, настоящие сборки Tailwind + daisyUI
+├── theme/              токены, сгенерированный CSS, шрифты и команда копирования
+├── pwa/
+│   ├── src/            browser, react, server и push
+│   ├── dist/           сгенерированные JS и типы для установки из Git
+│   ├── cli/            команды копирования скриптов и генерации VAPID-ключей
+│   └── migrations/     таблица подписок
+├── ui/                 индикатор загрузки для проектов без React
+├── telegram/           подключение темы Telegram
+├── examples/
+│   ├── snippets/       компоненты, раскладки и PWA; входят в пакет
+│   └── pwa-react-hono/ готовое приложение; хранится в репозитории
+├── showcase/           сборка витрины shmotka.pages.dev
+├── docs/               правила использования
+├── scripts/            сборка и проверки
+└── test/               тесты и проверки установки пакета
 ```
 
 Витрина выкладывается на Cloudflare Pages после каждого мержа в `main` (`.github/workflows/pages.yml`,

@@ -8,7 +8,7 @@ const run = (script, ...args) => execFileSync(process.execPath, [script, ...args
 
 run('node_modules/@tailwindcss/cli/dist/index.mjs', '-i', 'src/app.css', '-o', 'public/app.css', '--minify');
 run('node_modules/vite/bin/vite.js', 'build');
-run('node_modules/shmotka/bin/shmotka-fonts.mjs', 'public/fonts');
+execFileSync('npm', ['exec', '--', 'shmotka-fonts', 'public/fonts'], { stdio: 'inherit' });
 
 const hash = createHash('sha256');
 for (const file of ['public/app.css', 'public/assets/client.js']) hash.update(readFileSync(file));

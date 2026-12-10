@@ -12,6 +12,16 @@ test('у каждого фрагмента есть название и опис
   for (const s of snippets) assert.ok(s.title && s.about && s.code, s.file);
 });
 
+test('якоря сниппетов сохраняются после переноса и не пересекаются со страницами витрины', () => {
+  const ids = snippets.map((s) => s.id);
+  for (const id of ['components', 'page-sidebar', 'doc-layout', 'stats', 'status', 'progress', 'heatmap',
+    'view-switch', 'empty', 'toast', 'timeline', 'mobile', 'pwa', 'top-loader', 'pwa-menu', 'menu-long', 'pwa-mode']) {
+    assert.ok(ids.includes(id), id);
+  }
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ['start', 'ai', 'accent', 'accent-color']) assert.ok(!ids.includes(id), id);
+});
+
 test('фрагменты без своих стилей и сырых цветов', () => {
   const palette = /\b(?:bg|text|border|from|to|via|ring|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
   for (const s of snippets) {

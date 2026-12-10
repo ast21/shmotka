@@ -1,25 +1,25 @@
 {
   "name": "shmotka",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "description": "Shmotka — тема daisyUI, шпаргалка фрагментов и общая оболочка PWA для личных проектов: общий вид, под проект меняется только акцент.",
   "private": true,
   "type": "module",
   "repository": "github:ast21/shmotka",
-  "style": "css/shmotka.css",
+  "style": "theme/shmotka.css",
   "exports": {
     ".": {
-      "style": "./css/shmotka.css",
-      "default": "./css/shmotka.css"
+      "style": "./theme/shmotka.css",
+      "default": "./theme/shmotka.css"
     },
     "./fonts": {
-      "style": "./css/fonts.css",
-      "default": "./css/fonts.css"
+      "style": "./theme/fonts.css",
+      "default": "./theme/fonts.css"
     },
-    "./fonts/*": "./fonts/*",
-    "./telegram": "./js/telegram.js",
+    "./fonts/*": "./theme/fonts/*",
+    "./telegram": "./telegram/telegram.js",
     "./pwa": {
-      "types": "./js/pwa.d.ts",
-      "default": "./js/pwa.js"
+      "types": "./pwa/dist/browser/pwa.d.ts",
+      "default": "./pwa/dist/browser/pwa.js"
     },
     "./pwa/config": {
       "types": "./pwa/dist/config.d.ts",
@@ -47,29 +47,28 @@
       "default": "./pwa/pwa.css"
     },
     "./menu": {
-      "types": "./js/menu.d.ts",
-      "default": "./js/menu.js"
+      "types": "./pwa/dist/browser/menu.d.ts",
+      "default": "./pwa/dist/browser/menu.js"
     },
-    "./top-loader": "./js/top-loader.js",
-    "./tokens.json": "./tokens/tokens.json",
+    "./top-loader": "./ui/top-loader.js",
+    "./tokens.json": "./theme/tokens.json",
     "./package.json": "./package.json"
   },
   "bin": {
-    "shmotka-fonts": "bin/shmotka-fonts.mjs",
-    "shmotka-pwa": "bin/shmotka-pwa.mjs",
-    "shmotka-menu": "bin/shmotka-menu.mjs",
-    "shmotka-vapid": "bin/shmotka-vapid.mjs"
+    "shmotka-fonts": "theme/cli/shmotka-fonts.mjs",
+    "shmotka-pwa": "pwa/cli/shmotka-pwa.mjs",
+    "shmotka-menu": "pwa/cli/shmotka-menu.mjs",
+    "shmotka-vapid": "pwa/cli/shmotka-vapid.mjs"
   },
   "files": [
-    "css",
-    "fonts",
-    "bin",
-    "js",
+    "theme",
+    "telegram",
+    "ui",
     "pwa/dist",
+    "pwa/cli",
     "pwa/migrations",
     "pwa/pwa.css",
-    "tokens",
-    "snippets",
+    "examples/snippets",
     "docs"
   ],
   "scripts": {

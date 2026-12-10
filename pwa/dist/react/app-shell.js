@@ -5,8 +5,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useRef } from 'react';
 import { Check, RefreshCw, TriangleAlert, X } from 'lucide-react';
 // The drawer opens by the burger, returns focus and scrolls to the current item.
-import '../../../js/menu.js';
-import { connectPwa } from '../../../js/pwa.js';
+import '../browser/menu.js';
+import { connectPwa } from '../browser/pwa.js';
 import { EYEBROW, ThemeSwitch } from './theme-switch.js';
 import { Breadcrumbs } from './breadcrumbs.js';
 import { ModeMark } from './mode-mark.js';

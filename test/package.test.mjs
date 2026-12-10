@@ -19,7 +19,8 @@ test('из tarball: все подпути импортируются, класс
       mkdirSync(dirname(join(modules, dep)), { recursive: true });
       symlinkSync(join(ROOT, 'node_modules', dep), join(modules, dep));
     }
-    for (const left of ['pwa/src', 'test', 'scripts', 'examples']) assert.ok(!existsSync(join(modules, 'shmotka', left)), `${left} не в пакете`);
+    for (const left of ['pwa/src', 'test', 'scripts', 'examples/pwa-react-hono']) assert.ok(!existsSync(join(modules, 'shmotka', left)), `${left} не в пакете`);
+    assert.ok(existsSync(join(modules, 'shmotka', 'examples', 'snippets', 'pwa', '15-pwa-menu.html')));
     assert.ok(existsSync(join(modules, 'shmotka', 'pwa', 'migrations', 'push_subscriptions.sql')));
 
     writeFileSync(join(dir, 'probe.mjs'), `
@@ -31,7 +32,7 @@ test('из tarball: все подпути импортируются, класс
     const out = execFileSync(process.execPath, ['probe.mjs'], { cwd: dir, encoding: 'utf8' }).trim().split('\n');
     assert.equal(out[0], Array(8).fill('function').join());
     assert.equal(out[1], 'true');
-    execFileSync(process.execPath, [join(modules, 'shmotka', 'bin', 'shmotka-vapid.mjs'), '.dev.vars'], { cwd: dir, stdio: 'pipe' });
+    execFileSync(process.execPath, [join(modules, 'shmotka', 'pwa', 'cli', 'shmotka-vapid.mjs'), '.dev.vars'], { cwd: dir, stdio: 'pipe' });
     assert.match(readFileSync(join(dir, '.dev.vars'), 'utf8'), /^VAPID_PUBLIC_KEY=[\w-]{87}\nVAPID_PRIVATE_KEY=[\w-]{43}\n$/);
 
     writeFileSync(join(dir, 'app.css'), '@import "tailwindcss" source(none);\n@plugin "daisyui" { themes: false; }\n@import "shmotka";\n@import "shmotka/pwa.css";\n');

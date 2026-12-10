@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import '../../../js/menu.js';
+import '../browser/menu.js';
 import type { MenuItem, PwaConfig } from '../config.js';
 import { type Breadcrumb } from './breadcrumbs.js';
 import { type TopLoaderProps } from './top-loader.js';
