@@ -12,8 +12,6 @@ export type MenuItem = {
 
 export type ManifestIcon = { src: string; sizes: string; type: string; purpose?: string };
 
-export type ManifestScreenshot = { src: string; sizes: string; type: string; form_factor?: 'wide' | 'narrow'; label?: string };
-
 export type Accent =
   | 'ideahub' | 'iskra' | 'finance' | 'inbox' | 'til'
   /** An own colour: for the dark theme, optionally for the light one and for the text on it. */
@@ -30,7 +28,6 @@ export type PwaConfig = {
   icon: string;
   /** Icons of the manifest; by default only `icon`. */
   icons?: ManifestIcon[];
-  screenshots?: ManifestScreenshot[];
   /** Sections of the application drawer. */
   menu: MenuItem[];
   /** Optional bottom navigation: 3–5 main sections. */

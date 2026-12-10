@@ -6,7 +6,7 @@
 ## Взять себе
 
 ```bash
-git clone --depth 1 --branch v0.12.4 https://github.com/ast21/shmotka /tmp/shmotka
+git clone --depth 1 --branch v0.12.5 https://github.com/ast21/shmotka /tmp/shmotka
 cp -R /tmp/shmotka/examples/pwa-react-hono/. .     # в папку нового проекта
 ```
 

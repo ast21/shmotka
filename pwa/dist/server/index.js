@@ -5,7 +5,7 @@ export { definePwa } from '../config.js';
 export { THEME_COLORS, themeKey, themeScript } from '../theme.js';
 export { serviceWorker } from './sw.js';
 export function htmlDocument(options) {
-    const { app, title, body, css, head = '', manifest = '/manifest.webmanifest', favicon = '/favicon.svg', appleTouchIcon = '/apple-touch-icon.png', serviceWorker = '/sw.js', lang = 'ru', } = options;
+    const { app, title, body, css, head = '', manifest = '/manifest.webmanifest', favicon = '/favicon.svg', appleTouchIcon = '/apple-touch-icon.png', appleStartupImages = [], serviceWorker = '/sw.js', lang = 'ru', } = options;
     const accent = typeof app.accent === 'string' ? html `data-accent="${app.accent}"`
         : raw(`style="--shm-accent:${app.accent.dark}${app.accent.light ? `;--shm-accent-light:${app.accent.light}` : ''}${app.accent.fg ? `;--shm-accent-fg:${app.accent.fg}` : ''}"`);
     const register = serviceWorker
@@ -20,6 +20,7 @@ export function htmlDocument(options) {
 <link rel="manifest" href="${manifest}" crossorigin="use-credentials">
 <link rel="icon" href="${favicon}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${appleTouchIcon}">
+${appleStartupImages.map(({ href, media }) => html `<link rel="apple-touch-startup-image" href="${href}" media="${media}">`)}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${app.shortName ?? app.name}">
@@ -45,7 +46,6 @@ export function webManifest(app) {
         display: 'standalone',
         background_color: THEME_COLORS.dark,
         theme_color: THEME_COLORS.dark,
-        screenshots: app.screenshots,
         icons: app.icons ?? [{ src: app.icon, sizes: '192x192', type: 'image/png' }],
     };
 }
