@@ -33,5 +33,6 @@ export declare function webManifest(app: PwaConfig): {
     display: string;
     background_color: "#0d0f14";
     theme_color: "#0d0f14";
+    screenshots: import("../config.js").ManifestScreenshot[] | undefined;
     icons: import("../config.js").ManifestIcon[];
 };
