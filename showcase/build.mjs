@@ -141,7 +141,8 @@ export function renderPage({ snippets, ai, tokens, version }) {
         <h2 class="font-display text-xl font-semibold">PWA на React + Hono</h2>
         <p class="text-muted max-w-prose">Готовое приложение с инструкциями по запуску и деплою лежит в <a class="link link-primary" href="${release}/examples/pwa-react-hono">examples/pwa-react-hono</a>. В <code>definePwa</code> задайте название, значки, акцент и разделы. Оберните страницы в <code>AppShell</code> и добавьте стили оболочки в главный CSS.</p>
         ${block('code-pwa-css', '@import "shmotka/pwa.css";', 'css')}
-        <p class="text-muted max-w-prose">Оболочка даёт шапку с хлебными крошками, левое меню со свайпом, переключатель темы, метку WEB/PWA, проверку обновлений, опциональную нижнюю навигацию и индикатор загрузки. Серверные функции готовят HTML, манифест и service worker. Для обновлений <code>/health</code> должен отдавать текущую версию приложения в поле <code>version</code>.</p>
+        <p class="text-muted max-w-prose">Оболочка даёт шапку с хлебными крошками, левое меню со свайпом, переключатель темы, метку WEB/PWA, проверку обновлений, опциональную нижнюю навигацию и индикатор загрузки. В <a class="link link-primary" href="#page-sidebar">раскладке страницы с боковой навигацией</a> колонка видна постоянно на широком экране. Меню PWA открывается поверх текущего экрана на любой ширине.</p>
+        <p class="text-muted max-w-prose">Серверные функции готовят HTML, манифест и service worker. Для обновлений <code>/health</code> должен отдавать текущую версию приложения в поле <code>version</code>.</p>
         <p class="text-muted max-w-prose">Для веб-уведомлений добавьте <code>pushRoutes</code> из <code>shmotka/pwa/push</code> и экран с <code>PushSettings</code>. Схема подписок, VAPID и настройка входа описаны в примере.</p>
       </section>
 
@@ -149,7 +150,7 @@ export function renderPage({ snippets, ai, tokens, version }) {
         <h2 class="font-display text-xl font-semibold">PWA на своём HTML</h2>
         <p class="text-muted max-w-prose">Для сайта со своим манифестом и service worker возьмите разметку <a class="link link-primary" href="#pwa">версии и обновления</a> и передайте текущую версию в <code>data-version</code>. По умолчанию модуль сравнивает её с <code>version</code> из <code>/health</code>. Этот запрос должен идти в сеть. Подключите <code>/pwa.js</code> как модуль.</p>
         ${block('code-pwa-script', 'npx shmotka-pwa public/pwa.js', 'bash')}
-        <p class="text-muted max-w-prose">Для <a class="link link-primary" href="#pwa-menu">правого меню из шпаргалки</a> импортируйте <code>shmotka/menu</code> со сборщиком. Если сборщика нет, выполните команду ниже и подключите <code>/menu.js</code> как модуль.</p>
+        <p class="text-muted max-w-prose">Для <a class="link link-primary" href="#pwa-menu">левого меню PWA</a> импортируйте <code>shmotka/menu</code> со сборщиком. Если сборщика нет, выполните команду ниже и подключите <code>/menu.js</code> как модуль.</p>
         ${block('code-menu-script', 'npx shmotka-menu public/menu.js', 'bash')}
         <p class="text-muted max-w-prose">Возьмите <code>&lt;progress&gt;</code> из <a class="link link-primary" href="#top-loader">фрагмента индикатора загрузки</a>. Полоса остаётся видимой, пока выполняется хотя бы один запрос, переданный в <code>run()</code>.</p>
         ${block('code-loader', "import { createTopLoader } from 'shmotka/top-loader';\n\nconst loader = createTopLoader(document.getElementById('top-loader'));\nconst response = await loader.run(() => fetch('/api/state'));", 'js')}

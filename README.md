@@ -9,7 +9,7 @@ Shmotka **не содержит** Tailwind и daisyUI: проект ставит
 ## Подключение
 
 ```bash
-npm i tailwindcss daisyui github:ast21/shmotka#v0.12.1
+npm i tailwindcss daisyui github:ast21/shmotka#v0.12.2
 ```
 
 В главном CSS проекта:
@@ -32,14 +32,14 @@ npm i tailwindcss daisyui github:ast21/shmotka#v0.12.1
 npx shmotka-fonts public/fonts
 ```
 
-Обновление — сменить тег в `package.json` (`#v0.12.1`), `npm i` и `npx shmotka-fonts public/fonts`.
+Обновление — сменить тег в `package.json` (`#v0.12.2`), `npm i` и `npx shmotka-fonts public/fonts`.
 
 **Витрина и документация** с инструкциями подключения, фрагментами в обеих темах, переключателем акцента
 и кнопкой «Скопировать» — https://shmotka.pages.dev (собирается `npm run showcase` в `showcase/dist`).
 
 ### Laravel (Vite)
 
-`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.12.1`, в `vite.config.js` — плагин `tailwindcss()`,
+`npm i -D tailwindcss @tailwindcss/vite daisyui github:ast21/shmotka#v0.12.2`, в `vite.config.js` — плагин `tailwindcss()`,
 в `resources/css/app.css` — строки выше, шрифты — `npx shmotka-fonts public/fonts`.
 В `layouts/app.blade.php`: `<html data-theme="shmotka-dark" data-accent="finance">` и `@vite('resources/css/app.css')`.
 
@@ -77,7 +77,7 @@ const response = await loader.run(() => fetch('/api/state'));
 `shmotka/pwa` (раздел ниже) остаются как были: проектам на них переходить не обязательно.
 
 ```bash
-npm i github:ast21/shmotka#v0.12.1 react react-dom lucide-react hono
+npm i github:ast21/shmotka#v0.12.2 react react-dom lucide-react hono
 npm i @block65/webcrypto-web-push          # только если нужны уведомления
 ```
 
@@ -203,7 +203,7 @@ addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault();
 
 ### Меню на собственном HTML
 
-В готовых HTML-фрагментах кнопка-бургер в шапке открывает панель справа во всю высоту экрана.
+В готовых HTML-фрагментах кнопка-бургер в шапке открывает панель слева во всю высоту экрана.
 Короткий пример — [`examples/snippets/pwa/15-pwa-menu.html`](examples/snippets/pwa/15-pwa-menu.html), длинный — [`examples/snippets/pwa/16-menu-long.html`](examples/snippets/pwa/16-menu-long.html).
 Нижней выезжающей панели в контракте нет: на телефоне и на компьютере меню одинаковое.
 
@@ -211,7 +211,7 @@ addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault();
 
 | Нужно | Берите |
 | --- | --- |
-| Разделы приложения из бургера, настройки, версия и проверка обновлений — от пары пунктов до нескольких десятков | это меню (правый drawer) |
+| Разделы приложения из бургера, настройки, версия и проверка обновлений — от пары пунктов до нескольких десятков | левое меню PWA |
 | Основные 3–5 разделов, которые должны быть под рукой всегда | `dock` внизу на телефоне, боковая колонка на компьютере (`examples/snippets/layouts/12-mobile.html`, `02-page-sidebar.html` в той же папке) |
 | Пара действий над одной записью | `dropdown` у самой записи |
 | Форма или подтверждение | `modal` |
@@ -227,13 +227,13 @@ addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault();
   Ссылку, при нажатии на которую меню должно остаться открытым, пометьте `data-shm-menu-keep`.
 - **Без лишней обводки** — при открытии фокус получает сама панель (`tabindex="-1" autofocus` на `modal-box`), а не ×;
   Tab ведёт на × и дальше по пунктам. После касания скрипт ничего не фокусирует.
-- **iPhone** — отступы под вырез и полоску «домой» (`env(safe-area-inset-*)`). Своих свайпов нет:
-  жесты «назад» от края и «домой» остаются системными, не добавляйте сюда `touch-action` и обработчики касаний.
+- **iPhone** — отступы под вырез и полоску «домой» (`env(safe-area-inset-*)`). Атрибут `data-shm-menu-swipe="app-menu"` на оболочке
+  включает свайп рядом с левым краем и закрытие свайпом влево внутри панели. Сам край остаётся системному жесту «Назад».
 
 Подключить:
 
 1. Разметка — бургер с `data-shm-menu-open="app-menu"`, `aria-haspopup="dialog"`, `aria-controls`, `aria-expanded="false"`
-   и `<dialog id="app-menu" data-shm-menu class="modal modal-end" aria-labelledby="…">` из фрагмента.
+   и `<dialog id="app-menu" data-shm-menu class="modal modal-start" aria-labelledby="…">` из фрагмента.
 2. Скрипт — один из двух вариантов:
    - сборка (React, Vite): `import 'shmotka/menu';`
    - без сборки: `npx shmotka-menu public/menu.js` (в CI — то же с `--check`) и `<script type="module" src="/menu.js"></script>`.
