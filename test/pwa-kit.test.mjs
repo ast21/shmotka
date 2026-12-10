@@ -45,6 +45,8 @@ test('манифест — из того же конфига', () => {
   const m = webManifest({ ...app, shortName: 'Д' });
   assert.deepEqual([m.name, m.short_name, m.display, m.id, m.start_url, m.scope], ['Демо <1>', 'Д', 'standalone', '/', '/', '/']);
   assert.deepEqual(m.icons, [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }]);
+  const screenshots = [{ src: '/phone.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow' }];
+  assert.deepEqual(webManifest({ ...app, screenshots }).screenshots, screenshots);
 });
 
 test('в кеш нельзя положить страницу, ответ API, чужой адрес', () => {
