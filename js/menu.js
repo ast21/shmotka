@@ -14,7 +14,7 @@
 //   • фокус после закрытия возвращается на кнопку, которая открыла меню (это делает браузер; для клавиатуры
 //     модуль подстраховывает, а после касания сам ничего не фокусирует — никакой внезапной обводки);
 //   • при открытии длинного меню прокручивает список к текущему пункту ([aria-current], [aria-checked="true"]).
-// Жестов не перехватывает: никаких свайпов и touch-action, системные жесты iOS (назад от края, домой) остаются системными.
+// data-shm-menu-swipe включает свайп вправо рядом с левым краем и влево внутри панели. Самый край остаётся системе.
 //
 // Убрать из проекта: разметку с data-shm-menu*, <script src="/menu.js">, файл public/menu.js и шаг shmotka-menu в сборке.
 
@@ -101,6 +101,49 @@ export function connectMenu(options = {}) {
     close(link.closest('[data-shm-menu]').id);
   }
 
+  /** @type {{ id: number, x: number, y: number, menu: string, closing: boolean } | null} */
+  let swipe = null;
+  const cancelSwipe = () => { swipe = null; };
+
+  /** @param {TouchEvent} event */
+  function startSwipe(event) {
+    cancelSwipe();
+    if (event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const target = /** @type {Element | null} */ (event.target);
+    if (!target?.closest || target.closest('input, textarea, select, [contenteditable], [data-shm-no-menu-swipe]')) return;
+    const menu = target.closest('[data-shm-menu-swipe]')?.getAttribute('data-shm-menu-swipe');
+    if (!menu) return;
+
+    const active = doc.querySelector('dialog[open]');
+    const closing = Boolean(active);
+    if (closing) {
+      if (active !== find(menu) || target.closest('.modal-box')?.closest('dialog') !== active) return;
+    } else {
+      // Leave the first 24 CSS pixels for system navigation.
+      if (touch.clientX < 24 || touch.clientX > 56 || target.closest('a, button')) return;
+    }
+    swipe = { id: touch.identifier, x: touch.clientX, y: touch.clientY, menu, closing };
+  }
+
+  /** @param {TouchEvent} event */
+  function endSwipe(event) {
+    const start = swipe;
+    cancelSwipe();
+    if (!start || event.touches.length) return;
+    const end = Array.from(event.changedTouches).find((touch) => touch.identifier === start.id);
+    if (!end) return;
+    const dx = (end.clientX - start.x) * (start.closing ? -1 : 1);
+    const dy = Math.abs(end.clientY - start.y);
+    if (dx < 64 || dx < 2 * dy) return;
+    const active = doc.querySelector('dialog[open]');
+    if (start.closing && active === find(start.menu)) close(start.menu);
+    else if (!start.closing && !active) open(start.menu);
+  }
+
+  doc.addEventListener('touchstart', startSwipe, { passive: true });
+  doc.addEventListener('touchend', endSwipe, { passive: true });
+  doc.addEventListener('touchcancel', cancelSwipe, { passive: true });
   doc.addEventListener('click', onClick);
   // `close` does not bubble: listen in the capture phase.
   doc.addEventListener('close', onClose, true);
@@ -109,6 +152,10 @@ export function connectMenu(options = {}) {
     open,
     close,
     stop() {
+      cancelSwipe();
+      doc.removeEventListener('touchstart', startSwipe);
+      doc.removeEventListener('touchend', endSwipe);
+      doc.removeEventListener('touchcancel', cancelSwipe);
       doc.removeEventListener('click', onClick);
       doc.removeEventListener('close', onClose, true);
       connected.delete(doc);

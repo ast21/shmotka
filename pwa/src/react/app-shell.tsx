@@ -147,7 +147,7 @@ export function AppShell({
   }, []);
 
   const tabs = dock || [];
-  return <div ref={root} data-shm-pwa="" data-shm-pwa-manual="" data-version={version} data-health={healthUrl} aria-busy={busy || undefined}>
+  return <div ref={root} data-shm-menu-swipe="app-menu" data-shm-pwa="" data-shm-pwa-manual="" data-version={version} data-health={healthUrl} aria-busy={busy || undefined}>
     <div id="shm-screen" className={`mx-auto flex max-w-5xl flex-col gap-5 px-4 ${tabs.length ? 'pb-[calc(env(safe-area-inset-bottom)+6rem)]' : 'pb-[calc(env(safe-area-inset-bottom)+1.5rem)]'}`}>
       <header className={`navbar sticky top-0 z-[5] -mx-4 w-auto min-h-0 gap-2 border-b border-line bg-base-100 ${HEADER_PADDING}`}>
         <button type="button" data-shm-menu-open="app-menu" className={MENU_BUTTON} aria-haspopup="dialog" aria-controls="app-menu" aria-expanded="false" aria-label="Меню приложения">
