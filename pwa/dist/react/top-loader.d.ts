@@ -9,10 +9,12 @@ export type TopLoaderProps = {
     active: boolean;
     label?: string;
 } & ({
-    variant: 'laser';
+    variant?: 'laser';
+    /** Accepted for callers that still pass the old completion counter. */
+    done?: number;
 } | {
-    variant?: 'progress';
-    /** Count of successful loads. Raise it when one ends well: only then does the line run to the end. */
+    variant: 'progress';
+    /** Count of successful loads. Raise it when one ends well. */
     done: number;
 });
-export declare function TopLoader(props: TopLoaderProps): import("react").JSX.Element | null;
+export declare function TopLoader(props: TopLoaderProps): import("react").JSX.Element;

@@ -2,3 +2,21 @@
    @import "tailwindcss"; @plugin "daisyui" { themes: false; } @import "shmotka"; @import "shmotka/pwa.css"; */
 @source "./dist";
 @source not "./dist/browser";
+
+@layer utilities {
+  .shm-pwa-laser {
+    width: 30%;
+    animation: shm-pwa-laser-pass linear infinite;
+  }
+
+  @keyframes shm-pwa-laser-pass {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100vw); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shm-pwa-laser {
+      animation: none;
+    }
+  }
+}

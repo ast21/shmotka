@@ -224,11 +224,12 @@ test('лоадер: до конца только после успеха; нов
   assert.equal(nextRun(again, false, 1).phase, 'off');
 });
 
-test('лазер показывает неопределённый прогресс только во время запроса', () => {
-  const render = (active) => renderToStaticMarkup(h(TopLoader, { variant: 'laser', active, label: 'Открывается раздел' }));
+test('по умолчанию верхний индикатор показывает движущуюся полосу', () => {
+  const render = (active) => renderToStaticMarkup(h(TopLoader, { active, label: 'Открывается раздел' }));
   assert.equal(render(false), '');
   const markup = render(true);
-  assert.match(markup, /<progress\b/);
+  assert.match(markup, /role="progressbar"/);
+  assert.match(markup, /shm-pwa-laser/);
   assert.match(markup, /aria-label="Открывается раздел"/);
   assert.doesNotMatch(markup, /\bvalue=/);
 });
