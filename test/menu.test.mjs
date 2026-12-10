@@ -88,6 +88,45 @@ test('ссылка в меню закрывает его; новая вклад�
   api.stop();
 });
 
+test('свайп открывает меню только из заданной зоны и при движении вправо', () => {
+  const { doc, menu, handlers } = fakeEnv();
+  const api = connectMenu({ document: doc });
+  const target = { closest: (selector) => selector === '[data-shm-menu-swipe]'
+    ? { getAttribute: () => 'm' } : null };
+  function gesture(x, dx, dy, startTarget = target, cancel = false) {
+    handlers.touchstart({ target: startTarget, touches: [{ identifier: 1, clientX: x, clientY: 100 }] });
+    if (cancel) handlers.touchcancel();
+    handlers.touchend({ touches: [], changedTouches: [{ identifier: 1, clientX: x + dx, clientY: 100 + dy }] });
+  }
+
+  gesture(10, 100, 0); // system back zone
+  gesture(70, 100, 0); // outside the strip
+  gesture(38, -90, 0);
+  gesture(38, 70, 80);
+  gesture(38, 10, 0);
+  gesture(38, 90, 0, { closest: () => null });
+  gesture(38, 90, 0, { closest: () => target }); // opted out or interactive
+  gesture(38, 90, 0, target, true);
+  assert.equal(menu.modal, 0);
+
+  gesture(38, 90, 20);
+  assert.equal(menu.modal, 1);
+  gesture(38, 90, 20);
+  assert.equal(menu.modal, 1);
+  const panelTarget = {
+    closest: (selector) => selector === '.modal-box' ? { closest: () => menu }
+      : selector === '[data-shm-menu-swipe]' ? { getAttribute: () => 'm' } : null,
+  };
+  gesture(150, -90, 90, panelTarget);
+  gesture(150, -90, 0, target); // backdrop is not the panel
+  assert.equal(menu.open, true);
+  gesture(150, -90, 20, panelTarget);
+  assert.equal(menu.open, false);
+  assert.equal(menu.modal, 1);
+  api.stop();
+  assert.deepEqual(handlers, {});
+});
+
 test('длинное меню прокручивает свой список к текущему пункту, а видимый пункт не трогает', () => {
   const far = fakeEnv({ body: { top: 100, bottom: 500, height: 400 }, current: { top: 900, bottom: 948, height: 48 } });
   const a = connectMenu({ document: far.doc });
