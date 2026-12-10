@@ -30,7 +30,7 @@ export type PwaConfig = {
     icon: string;
     /** Icons of the manifest; by default only `icon`. */
     icons?: ManifestIcon[];
-    /** Sections of the drawer on the right. */
+    /** Sections of the application drawer. */
     menu: MenuItem[];
     /** Optional bottom navigation: 3–5 main sections. */
     dock?: MenuItem[];

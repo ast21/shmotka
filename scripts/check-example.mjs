@@ -62,7 +62,7 @@ try {
     const response = await get(url, { redirect: 'manual' });
     assert.equal(response.status, 200, `статика ${url}`);
   }
-  assert.ok((await (await get(statics[0])).text()).includes('.modal-end'), 'классы оболочки в CSS');
+  assert.ok((await (await get(statics[0])).text()).includes('.modal-start'), 'классы оболочки в CSS');
 
   const push = (path, method, body, who = cookie) => get(`/api/push${path}`, {
     method, headers: { Origin: origin, 'Content-Type': 'application/json', ...(who ? { Cookie: who } : {}) }, body: body && JSON.stringify(body),

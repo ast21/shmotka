@@ -1,13 +1,14 @@
-// The frame of the application: sticky header, drawer on the right, themes, update check, optional bottom
+// The frame of the application: sticky header, drawer on the left, themes, update check, optional bottom
 // navigation and the loading line. It knows nothing about a project's screens: they come as children,
 // and links are plain <a href>, so a project keeps its own router (or none).
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Check, Menu, RefreshCw, TriangleAlert, X } from 'lucide-react';
+import { Check, RefreshCw, TriangleAlert, X } from 'lucide-react';
 // The drawer opens by the burger, returns focus and scrolls to the current item.
 import '../../../js/menu.js';
 import { connectPwa } from '../../../js/pwa.js';
 import type { MenuItem, PwaConfig } from '../config.js';
 import { EYEBROW, ThemeSwitch } from './theme-switch.js';
+import { Breadcrumbs, type Breadcrumb } from './breadcrumbs.js';
 import { ModeMark } from './mode-mark.js';
 import { TopLoader, type TopLoaderProps } from './top-loader.js';
 
@@ -15,6 +16,8 @@ export type AppShellProps = {
   app: PwaConfig;
   /** Title of the current screen, the <h1> of the header. */
   title: string;
+  /** Optional links to ancestor pages, from the broadest to the nearest. */
+  breadcrumbs?: readonly Breadcrumb[];
   /** Version of the page: the update check compares /health with it. */
   version: string;
   /** href of the current section: marked in the drawer and in the dock. */
@@ -30,7 +33,7 @@ export type AppShellProps = {
   busy?: boolean;
   /** Name of a new screen for screen readers, announced without moving focus. */
   announce?: string;
-  /** Extra controls in the header, before the burger. */
+  /** Extra controls on the right of the header. */
   headerActions?: ReactNode;
   /** Extra blocks of the drawer, between the sections and the appearance. */
   menuExtra?: ReactNode;
@@ -40,15 +43,18 @@ export type AppShellProps = {
 
 const key = (item: MenuItem) => item.id ?? item.href;
 
-function AppMenu({ items, current, version, extra }: { items: MenuItem[]; current?: string; version: string; extra?: ReactNode }) {
-  return <dialog id="app-menu" data-shm-menu="" className="modal modal-end" aria-labelledby="app-menu-title">
+const MENU_BUTTON = 'btn btn-ghost btn-square h-11 w-11 shrink-0';
+const HEADER_PADDING = 'px-4 pb-1 pt-[calc(env(safe-area-inset-top)+var(--spacing))]';
+
+function AppMenu({ name, items, current, version, extra }: { name: string; items: MenuItem[]; current?: string; version: string; extra?: ReactNode }) {
+  return <dialog id="app-menu" data-shm-menu="" className="modal modal-start" aria-labelledby="app-menu-title">
     {/* showModal() focuses the element with the autofocus attribute: the panel, not the × */}
-    <div className="modal-box flex h-dvh max-h-dvh w-80 max-w-[88vw] flex-col gap-0 overflow-hidden border-s border-line bg-base-200 p-0 pe-[env(safe-area-inset-right)] outline-none" tabIndex={-1} autoFocus ref={(box) => { box?.setAttribute('autofocus', ''); }}>
-      <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-line pt-[env(safe-area-inset-top)] ps-4 pe-2">
-        <h2 id="app-menu-title" className="font-display text-lg font-semibold">Меню приложения</h2>
+    <div className="modal-box ms-[max(0px,calc((100%-64rem)/2))] flex h-dvh max-h-dvh w-80 max-w-[88vw] flex-col gap-0 overflow-hidden border-e border-line bg-base-200 p-0 outline-none" tabIndex={-1} autoFocus ref={(box) => { box?.setAttribute('autofocus', ''); }}>
+      <header className={`flex shrink-0 items-center gap-2 border-b border-line ${HEADER_PADDING}`}>
         <form method="dialog">
-          <button className="btn btn-ghost btn-square h-11 w-11" aria-label="Закрыть меню"><X size={18} /></button>
+          <button className={MENU_BUTTON} aria-label="Закрыть меню"><X size={22} aria-hidden="true" /></button>
         </form>
+        <h2 id="app-menu-title" className="truncate font-display text-xl font-bold">{name}</h2>
       </header>
 
       <div data-shm-menu-body="" className="flex min-h-0 grow flex-col gap-4 overflow-y-auto overscroll-contain p-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -129,7 +135,7 @@ function openFromNotification() {
 }
 
 export function AppShell({
-  app, title, version, current, menu = app.menu, dock = app.dock, pending, loading, busy, announce,
+  app, title, breadcrumbs = [], version, current, menu = app.menu, dock = app.dock, pending, loading, busy, announce,
   headerActions, menuExtra, healthUrl, children,
 }: AppShellProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -143,16 +149,14 @@ export function AppShell({
   const tabs = dock || [];
   return <div ref={root} data-shm-pwa="" data-shm-pwa-manual="" data-version={version} data-health={healthUrl} aria-busy={busy || undefined}>
     <div id="shm-screen" className={`mx-auto flex max-w-5xl flex-col gap-5 px-4 ${tabs.length ? 'pb-[calc(env(safe-area-inset-bottom)+6rem)]' : 'pb-[calc(env(safe-area-inset-bottom)+1.5rem)]'}`}>
-      <header className="navbar sticky top-0 z-[5] -mx-4 w-auto min-h-0 gap-2 border-b border-line bg-base-100 px-4 pb-0 pt-[env(safe-area-inset-top)]">
-        <div className="navbar-start min-w-0 flex-1">
-          <h1 className="truncate font-display text-xl font-bold">{title}</h1>
-        </div>
-        <div className="navbar-end w-auto shrink-0">
-          {headerActions}
-          <button type="button" data-shm-menu-open="app-menu" className="btn btn-ghost btn-square h-11 w-11" aria-haspopup="dialog" aria-controls="app-menu" aria-expanded="false" aria-label="Меню приложения"><Menu size={22} /></button>
-        </div>
+      <header className={`navbar sticky top-0 z-[5] -mx-4 w-auto min-h-0 gap-2 border-b border-line bg-base-100 ${HEADER_PADDING}`}>
+        <button type="button" data-shm-menu-open="app-menu" className={MENU_BUTTON} aria-haspopup="dialog" aria-controls="app-menu" aria-expanded="false" aria-label="Меню приложения">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 9h16M4 15h11" /></svg>
+        </button>
+        <div className="min-w-0 flex-1"><Breadcrumbs parents={breadcrumbs} title={title} /></div>
+        {headerActions && <div className="navbar-end w-auto shrink-0">{headerActions}</div>}
       </header>
-      <AppMenu items={menu} current={current} version={version} extra={menuExtra} />
+      <AppMenu name={app.name} items={menu} current={current} version={version} extra={menuExtra} />
       <div data-shm-pwa-update="" hidden className="items-center justify-between gap-2 rounded-xl border border-line bg-primary-soft p-3 text-sm text-primary-text [&:not([hidden])]:flex">
         <span className="flex min-w-0 items-center gap-2">
           <span className="shrink-0"><ModeMark className="text-primary-text" globe={14} logo="h-3" /></span>
