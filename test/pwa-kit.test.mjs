@@ -200,7 +200,7 @@ test('оболочка: свой список меню, dock и подсветк
   assert.match(out, /<nav data-shm-dock="" class="dock dock-sm /);
   assert.match(out, /<a href="\/" data-tab="home" aria-current="page" class="">/);
   assert.match(out, /<a href="\/notifications" data-tab="bell" class="dock-active text-primary">/);
-  assert.match(out, /<progress max="100" aria-label="Загрузка"/);
+  assert.match(out, /role="progressbar" aria-label="Загрузка"/);
   assert.ok(!shell({ app: { ...app, dock }, dock: false }).includes('data-shm-dock'));
 });
 
