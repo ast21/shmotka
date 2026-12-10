@@ -161,11 +161,11 @@ test('без push worker не слушает уведомления', () => {
 
 const shell = (props = {}) => renderToStaticMarkup(h(AppShell, { app, title: 'Главная', version: '1.2.3', current: '/', ...props }, h('p', null, 'экран')));
 
-test('оболочка: закреплённая шапка, меню справа, темы, версия с WEB/PWA, плашка обновления', () => {
+test('оболочка: закреплённая шапка, меню слева, темы, версия с WEB/PWA, плашка обновления', () => {
   const out = shell({ headerActions: h('a', { href: '/x' }, 'действие'), menuExtra: h('p', null, 'своё в меню') });
   assert.match(out, /<header class="navbar sticky top-0 /);
   assert.ok(out.includes('pb-1 pt-[calc(env(safe-area-inset-top)+var(--spacing))]'));
-  for (const part of ['data-shm-pwa="" data-shm-pwa-manual="" data-version="1.2.3"', '<dialog id="app-menu" data-shm-menu="" class="modal modal-end"',
+  for (const part of ['data-shm-pwa="" data-shm-pwa-manual="" data-version="1.2.3"', '<dialog id="app-menu" data-shm-menu="" class="modal modal-start"',
     'data-shm-menu-open="app-menu"', 'data-shm-pwa-check="" data-shm-pwa-compact=""', 'data-shm-pwa-update="" hidden=""', 'data-shm-pwa-apply',
     '>v1.2.3<', '<input type="radio" data-theme-choice=""', 'value="system"', 'value="dark"', 'своё в меню', 'действие', '<main id="shm-content" class="flex flex-col gap-5"><p>экран</p></main>']) {
     assert.ok(out.includes(part), part);
@@ -175,6 +175,14 @@ test('оболочка: закреплённая шапка, меню справ
   assert.equal(out.match(/data-shm-mode/g).length, 2);
   assert.ok(!out.includes('data-shm-dock'), 'dock — только когда задан');
   assert.ok(!out.includes('<progress'), 'без загрузки полосы нет');
+});
+
+test('хлебные крошки опциональны: родители — ссылки, текущая страница — заголовок', () => {
+  assert.doesNotMatch(shell(), /Хлебные крошки/);
+  const out = shell({ title: 'Shmotka UI', breadcrumbs: [{ href: '/ideas', label: 'Идеи' }] });
+  assert.match(out, /aria-label="Хлебные крошки"/);
+  assert.match(out, /<a href="\/ideas"[^>]*>Идеи<\/a>/);
+  assert.match(out, /aria-current="page"><h1[^>]*>Shmotka UI<\/h1>/);
 });
 
 test('оболочка: свой список меню, dock и подсветка раздела, который ещё открывается', () => {

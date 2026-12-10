@@ -1,4 +1,5 @@
 export { AppShell, type AppShellProps } from './app-shell.js';
+export { Breadcrumbs, type Breadcrumb } from './breadcrumbs.js';
 export { TopLoader, nextRun, type TopLoaderProps, type Run } from './top-loader.js';
 export { ModeMark } from './mode-mark.js';
 export { ThemeSwitch } from './theme-switch.js';

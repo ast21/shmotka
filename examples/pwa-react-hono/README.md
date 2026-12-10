@@ -1,12 +1,12 @@
 # PWA на shmotka/pwa: React + Hono
 
-Минимальное приложение на Cloudflare Workers: готовая оболочка (шапка, меню справа, темы, WEB/PWA, обновления,
+Минимальное приложение на Cloudflare Workers: готовая оболочка (шапка, меню слева, темы, WEB/PWA, обновления,
 нижние вкладки, верхняя полоса загрузки, офлайн-экран), две страницы и тестовые уведомления.
 
 ## Взять себе
 
 ```bash
-git clone --depth 1 --branch v0.10.1 https://github.com/ast21/shmotka /tmp/shmotka
+git clone --depth 1 --branch v0.11.0 https://github.com/ast21/shmotka /tmp/shmotka
 cp -R /tmp/shmotka/examples/pwa-react-hono/. .     # в папку нового проекта
 ```
 
