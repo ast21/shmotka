@@ -90,7 +90,7 @@ npm i @block65/webcrypto-web-push          # только если нужны у
 
 | Подпуть | Где | Что |
 | --- | --- | --- |
-| `shmotka/pwa/config` | везде | `definePwa({ id, name, accent, icon, menu, dock?, screenshots? })` |
+| `shmotka/pwa/config` | везде | `definePwa({ id, name, accent, icon, menu, dock? })` |
 | `shmotka/pwa/react` | браузер и SSR | `AppShell`, `TopLoader`, `ThemeSwitch`, `ModeMark`, `PushSettings`, `disablePush` |
 | `shmotka/pwa/server` | сервер | `htmlDocument`, `webManifest`, `serviceWorker`, `themeScript` |
 | `shmotka/pwa/push` | сервер | `pushRoutes` (Hono), `d1PushStore`, `sqlPushStore`, `memoryPushStore`, `vapidFromEnv` |
@@ -100,7 +100,7 @@ npm i @block65/webcrypto-web-push          # только если нужны у
 Зависимости `react`, `lucide-react`, `hono` и `@block65/webcrypto-web-push` необязательные: проекту, которому нужна
 только тема, ничего из этого не ставится.
 
-Для превью в окне установки добавьте в `screenshots` конфига массив объектов с `src`, `sizes`, `type`, `form_factor` (`narrow` для телефона или `wide` для компьютера) и необязательным `label`. Используйте снимки с демонстрационными данными и размещайте их по доступным браузеру адресам.
+Для заставки iOS передайте в `htmlDocument` параметр `appleStartupImages`. Для каждого PNG задайте `href` и `media` с размерами экрана в CSS-пикселях, плотностью и ориентацией. Размер PNG равен разрешению устройства в физических пикселях. Android формирует заставку из значка и цветов манифеста.
 
 **Конфиг и оболочка**
 

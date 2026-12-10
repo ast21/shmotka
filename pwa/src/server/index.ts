@@ -4,7 +4,7 @@ import type { HtmlEscapedString } from 'hono/utils/html';
 import { THEME_COLORS, themeKey, themeScript } from '../theme.js';
 import type { PwaConfig } from '../config.js';
 
-export { definePwa, type PwaConfig, type MenuItem, type Accent, type ManifestIcon, type ManifestScreenshot } from '../config.js';
+export { definePwa, type PwaConfig, type MenuItem, type Accent, type ManifestIcon } from '../config.js';
 export { THEME_COLORS, themeKey, themeScript } from '../theme.js';
 export { serviceWorker, type ServiceWorkerOptions } from './sw.js';
 
@@ -22,6 +22,8 @@ export type DocumentOptions = {
   manifest?: string;
   favicon?: string;
   appleTouchIcon?: string;
+  /** iOS launch images with media queries matching the target screens. */
+  appleStartupImages?: readonly { href: string; media: string }[];
   /** false: do not register a service worker. */
   serviceWorker?: string | false;
   lang?: string;
@@ -30,7 +32,7 @@ export type DocumentOptions = {
 export function htmlDocument(options: DocumentOptions): Html {
   const {
     app, title, body, css, head = '', manifest = '/manifest.webmanifest', favicon = '/favicon.svg',
-    appleTouchIcon = '/apple-touch-icon.png', serviceWorker = '/sw.js', lang = 'ru',
+    appleTouchIcon = '/apple-touch-icon.png', appleStartupImages = [], serviceWorker = '/sw.js', lang = 'ru',
   } = options;
   const accent = typeof app.accent === 'string' ? html`data-accent="${app.accent}"`
     : raw(`style="--shm-accent:${app.accent.dark}${app.accent.light ? `;--shm-accent-light:${app.accent.light}` : ''}${app.accent.fg ? `;--shm-accent-fg:${app.accent.fg}` : ''}"`);
@@ -46,6 +48,7 @@ export function htmlDocument(options: DocumentOptions): Html {
 <link rel="manifest" href="${manifest}" crossorigin="use-credentials">
 <link rel="icon" href="${favicon}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${appleTouchIcon}">
+${appleStartupImages.map(({ href, media }) => html`<link rel="apple-touch-startup-image" href="${href}" media="${media}">`)}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="${app.shortName ?? app.name}">
@@ -72,7 +75,6 @@ export function webManifest(app: PwaConfig) {
     display: 'standalone',
     background_color: THEME_COLORS.dark,
     theme_color: THEME_COLORS.dark,
-    screenshots: app.screenshots,
     icons: app.icons ?? [{ src: app.icon, sizes: '192x192', type: 'image/png' }],
   };
 }
