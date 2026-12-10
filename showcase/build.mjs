@@ -23,8 +23,17 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 
 export function renderPage({ snippets, ai, tokens, version }) {
   const presets = Object.entries(tokens.accent.presets);
-  const install = `npm i tailwindcss daisyui github:ast21/shmotka#v${version}`;
-  const css = '@import "tailwindcss";\n@plugin "daisyui" { themes: false; }\n@import "shmotka";';
+  const install = `npm i tailwindcss@4 daisyui@5 github:ast21/shmotka#v${version}`;
+  const css = '@import "tailwindcss";\n@plugin "daisyui" { themes: false; }\n@import "shmotka";\n@import "shmotka/fonts";';
+  const repo = 'https://github.com/ast21/shmotka';
+  const release = `${repo}/tree/v${version}`;
+  const guideLinks = [
+    ['start', 'Тема и шрифты'],
+    ['telegram', 'Telegram Mini App'],
+    ['pwa-react', 'PWA на React + Hono'],
+    ['pwa-html', 'PWA на своём HTML'],
+    ['ai', 'Для нейронок'],
+  ].map(([id, title]) => `<li><a href="#${id}">${title}</a></li>`).join('\n');
   const block = (id, code, lang) => `
         <div class="relative">
           <pre class="rounded-box bg-base-300 border border-line p-4 pt-12 sm:pt-4 sm:pr-28 overflow-x-auto font-mono text-[13px] leading-5" data-lang="${lang}"><code id="${id}">${esc(code)}</code></pre>
@@ -59,7 +68,7 @@ export function renderPage({ snippets, ai, tokens, version }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shmotka — витрина</title>
-  <meta name="description" content="Тема и готовые фрагменты daisyUI для личных проектов.">
+  <meta name="description" content="Документация Shmotka: тема daisyUI, фрагменты интерфейса и оболочка PWA.">
   <link rel="stylesheet" href="app.css">
   <script>
     try { const t = localStorage.getItem('shm-theme'); if (t) document.documentElement.dataset.theme = t;
@@ -85,11 +94,10 @@ export function renderPage({ snippets, ai, tokens, version }) {
   </header>
 
   <div class="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex gap-10 items-start">
-    <nav class="hidden lg:block sticky top-24 w-52 shrink-0">
+    <nav class="hidden lg:block sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto w-52 shrink-0" aria-label="Оглавление">
       <ul class="menu menu-sm w-full p-0">
         <li class="menu-title">Начало</li>
-        <li><a href="#start">Подключение</a></li>
-        <li><a href="#ai">Для нейронок</a></li>
+        ${guideLinks}
         <li class="menu-title mt-2">Фрагменты</li>
           ${nav}
       </ul>
@@ -98,23 +106,53 @@ export function renderPage({ snippets, ai, tokens, version }) {
     <main class="min-w-0 flex-1 flex flex-col gap-14">
       <section class="flex flex-col gap-3">
         <h1 class="font-display text-4xl font-semibold tracking-tight">Shmotka</h1>
-        <p class="text-lg text-muted max-w-prose">Тема и готовые фрагменты daisyUI для моих проектов. Общий вид у всех, под проект меняется только акцент. Всё на этой странице — стандартные классы daisyUI и Tailwind.</p>
+        <p class="text-lg text-muted max-w-prose">Тема daisyUI, готовые фрагменты интерфейса и оболочка PWA для моих проектов.</p>
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <div class="join" role="group" aria-label="Ширина превью">
             <button class="btn btn-sm join-item btn-active" data-width="100%">Десктоп</button>
             <button class="btn btn-sm join-item" data-width="390px">Телефон</button>
           </div>
-          <a class="link link-primary text-sm" href="https://github.com/ast21/shmotka">GitHub</a>
+          <a class="link link-primary text-sm" href="${repo}">GitHub</a>
+          <a class="link link-primary text-sm" href="${release}/CHANGELOG.md">История версий</a>
         </div>
+        <nav class="lg:hidden" aria-label="Документация">
+          <ul class="menu menu-sm p-0">${guideLinks}</ul>
+        </nav>
       </section>
 
       <section id="start" class="flex flex-col gap-3 scroll-mt-20">
-        <h2 class="font-display text-xl font-semibold">Подключение</h2>
-        <p class="text-muted max-w-prose">Tailwind и daisyUI проект ставит сам, Shmotka задаёт им вид.</p>
+        <h2 class="font-display text-xl font-semibold">Тема и шрифты</h2>
+        <p class="text-muted max-w-prose">Установите Tailwind CSS v4, daisyUI 5 и Shmotka. Чтобы обновить Shmotka, смените Git-тег в зависимостях проекта.</p>
         ${block('code-install', install, 'bash')}
+        <p class="text-muted max-w-prose">Добавьте в главный CSS проекта.</p>
         ${block('code-css', css, 'css')}
-        <p class="text-muted max-w-prose">Шрифты — в <code class="font-mono text-sm">&lt;head&gt;</code>. Акцент — <code class="font-mono text-sm">data-accent="ideahub|iskra|finance|inbox|til"</code> на <code class="font-mono text-sm">&lt;html&gt;</code> или своя переменная <code class="font-mono text-sm">--shm-accent</code>. Telegram Mini App:</p>
-        ${block('code-tg', "import { connectTelegram } from 'shmotka/telegram';\nconnectTelegram();", 'js')}
+        <p class="text-muted max-w-prose">Скопируйте Inter, Space Grotesk и JetBrains Mono в каталог, который сайт отдаёт по <code>/fonts/</code>. Повторите после обновления пакета.</p>
+        ${block('code-fonts', 'npx shmotka-fonts public/fonts', 'bash')}
+        <p class="text-muted max-w-prose">Тема следует системной настройке. Для явного выбора задайте <code>data-theme="shmotka-dark"</code> или <code>data-theme="shmotka-light"</code> на <code>&lt;html&gt;</code>. Акцент проекта задаётся через <code>data-accent</code> (${presets.map(([id]) => `<code>${esc(id)}</code>`).join(', ')}) или через <code>--shm-accent</code> в CSS. По умолчанию используется <code>${esc(tokens.accent.default)}</code>.</p>
+      </section>
+
+      <section id="telegram" class="flex flex-col gap-3 scroll-mt-20">
+        <h2 class="font-display text-xl font-semibold">Telegram Mini App</h2>
+        <p class="text-muted max-w-prose">После загрузки Telegram WebApp SDK вызовите <code>connectTelegram()</code>. Он применит тему и цвет кнопки Telegram и обновит их при смене темы. Чтобы сохранить акцент проекта, передайте <code>{ telegramAccent: false }</code>.</p>
+        ${block('code-tg', "import { connectTelegram } from 'shmotka/telegram';\n\nconnectTelegram();", 'js')}
+      </section>
+
+      <section id="pwa-react" class="flex flex-col gap-3 scroll-mt-20">
+        <h2 class="font-display text-xl font-semibold">PWA на React + Hono</h2>
+        <p class="text-muted max-w-prose">Готовое приложение с инструкциями по запуску и деплою лежит в <a class="link link-primary" href="${release}/examples/pwa-react-hono">examples/pwa-react-hono</a>. В <code>definePwa</code> задайте название, значки, акцент и разделы. Оберните страницы в <code>AppShell</code> и добавьте стили оболочки в главный CSS.</p>
+        ${block('code-pwa-css', '@import "shmotka/pwa.css";', 'css')}
+        <p class="text-muted max-w-prose">Оболочка даёт шапку с хлебными крошками, левое меню со свайпом, переключатель темы, метку WEB/PWA, проверку обновлений, опциональную нижнюю навигацию и индикатор загрузки. Серверные функции готовят HTML, манифест и service worker. Для обновлений <code>/health</code> должен отдавать текущую версию приложения в поле <code>version</code>.</p>
+        <p class="text-muted max-w-prose">Для веб-уведомлений добавьте <code>pushRoutes</code> из <code>shmotka/pwa/push</code> и экран с <code>PushSettings</code>. Схема подписок, VAPID и настройка входа описаны в примере.</p>
+      </section>
+
+      <section id="pwa-html" class="flex flex-col gap-3 scroll-mt-20">
+        <h2 class="font-display text-xl font-semibold">PWA на своём HTML</h2>
+        <p class="text-muted max-w-prose">Для сайта со своим манифестом и service worker возьмите разметку <a class="link link-primary" href="#pwa">версии и обновления</a> и передайте текущую версию в <code>data-version</code>. По умолчанию модуль сравнивает её с <code>version</code> из <code>/health</code>. Этот запрос должен идти в сеть. Подключите <code>/pwa.js</code> как модуль.</p>
+        ${block('code-pwa-script', 'npx shmotka-pwa public/pwa.js', 'bash')}
+        <p class="text-muted max-w-prose">Для <a class="link link-primary" href="#pwa-menu">правого меню из шпаргалки</a> импортируйте <code>shmotka/menu</code> со сборщиком. Если сборщика нет, выполните команду ниже и подключите <code>/menu.js</code> как модуль.</p>
+        ${block('code-menu-script', 'npx shmotka-menu public/menu.js', 'bash')}
+        <p class="text-muted max-w-prose">Возьмите <code>&lt;progress&gt;</code> из <a class="link link-primary" href="#top-loader">фрагмента индикатора загрузки</a>. Полоса остаётся видимой, пока выполняется хотя бы один запрос, переданный в <code>run()</code>.</p>
+        ${block('code-loader', "import { createTopLoader } from 'shmotka/top-loader';\n\nconst loader = createTopLoader(document.getElementById('top-loader'));\nconst response = await loader.run(() => fetch('/api/state'));", 'js')}
       </section>
 
       <section id="ai" class="flex flex-col gap-3 scroll-mt-20">

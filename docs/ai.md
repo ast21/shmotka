@@ -3,7 +3,7 @@
 Проект оформлен дизайн-системой **Shmotka** (https://github.com/ast21/shmotka): Tailwind CSS v4 + daisyUI 5 с темой Shmotka.
 Собирай интерфейс только из классов daisyUI, утилит Tailwind и утилит Shmotka ниже. Своих CSS-классов и стилей не пиши.
 Готовые фрагменты (раскладки, счётчики, статусы, прогресс, карта активности, пустое состояние, уведомления, история версий)
-лежат в `node_modules/shmotka/examples/snippets/` и на витрине — начинай с них, а не с нуля.
+лежат в `node_modules/shmotka/examples/snippets/` и на витрине https://shmotka.pages.dev — начинай с них.
 
 ## Подключение (уже сделано в проекте, для справки)
 
@@ -16,7 +16,8 @@
 Шрифты Space Grotesk, Inter, JetBrains Mono — своими файлами: `@import "shmotka/fonts";` в CSS и `npx shmotka-fonts public/fonts` (сайт отдаёт их по `/fonts/`). Google Fonts не подключать.
 Тема: `shmotka-dark` / `shmotka-light` в `data-theme` на `<html>`; без атрибута — по настройке системы.
 Акцент проекта: `data-accent="ideahub|iskra|finance|inbox|til"` на `<html>` или `--shm-accent` в CSS. Telegram Mini App: `import { connectTelegram } from 'shmotka/telegram'; connectTelegram();`.
-PWA (сайт ставится на телефон): метка режима у версии и проверка обновлений — фрагмент «PWA: версия и обновление» + `/pwa.js` из `npx shmotka-pwa public/pwa.js` (README → PWA).
+Для PWA на собственном HTML используй фрагмент «PWA: версия и обновление» и `/pwa.js` из `npx shmotka-pwa public/pwa.js`.
+Для React + Hono используй готовую оболочку ниже.
 
 ## Цвет
 
@@ -56,7 +57,7 @@ PWA (сайт ставится на телефон): метка режима у 
 `examples/snippets/pwa/14-top-loader.html` и `createTopLoader` из `shmotka/top-loader`.
 Модуль скрывает полосу после завершения всех запросов, переданных в `run()`.
 
-Меню приложения — один вариант: **правый drawer** из бургера (`examples/snippets/pwa/15-pwa-menu.html`, длинный список —
+Меню на собственном HTML — **правый drawer** из бургера (`examples/snippets/pwa/15-pwa-menu.html`, длинный список —
 `16-menu-long.html`) и `import 'shmotka/menu'` (без сборки — `npx shmotka-menu public/menu.js`).
 Нижнюю выезжающую панель и выпадашку под меню приложения не делай. `dock`, `dropdown` и `modal` — для своего:
 основные разделы, действия над записью, форма или подтверждение.
@@ -66,8 +67,9 @@ PWA (сайт ставится на телефон): метка режима у 
 В SPA после перехода не ставь фокус на заголовок: в Safari и установленном приложении он обводится синим.
 Название нового экрана объяви невидимой строкой (`sr-only` с `role="status"`).
 
-Новое приложение на React + Hono не собирай из фрагментов: возьми оболочку `shmotka/pwa/react` (`AppShell`) и пример
-`examples/pwa-react-hono` из репозитория Shmotka (README → «PWA: готовая оболочка»). Свои — только страницы, разделы и акцент.
+Для нового приложения на React + Hono возьми `AppShell` из `shmotka/pwa/react`, подключи `shmotka/pwa.css` и следуй примеру
+`examples/pwa-react-hono` из репозитория Shmotka. Оболочка уже включает левое меню со свайпом, хлебные крошки,
+переключатель темы, проверку обновлений и индикатор загрузки. Название, значки, акцент и разделы задай через `definePwa`.
 
 Метка режима (`examples/snippets/pwa/17-pwa-mode.html`): во вкладке — Globe + WEB, в установленном приложении — логотип PWA.
 Только CSS (`standalone:`); не вставляй логотип PWA отдельно от этой пары и не определяй режим скриптом.
