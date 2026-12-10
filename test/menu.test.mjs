@@ -142,19 +142,20 @@ test('длинное меню прокручивает свой список к 
 
 const menus = readSnippets().filter((s) => s.code.includes('data-shm-menu '));
 
-test('фрагменты меню: правый drawer с названием, ×, подложкой, своей прокруткой и safe area', () => {
+test('фрагменты меню: левая панель с названием, ×, подложкой, своей прокруткой и safe area', () => {
   assert.deepEqual(menus.map((s) => s.id).sort(), ['menu-long', 'pwa-menu']);
   for (const { code, file } of menus) {
-    assert.match(code, /<dialog id="app-menu" data-shm-menu aria-labelledby="app-menu-title" class="modal modal-end">/, file);
+    assert.match(code, /<dialog id="app-menu" data-shm-menu aria-labelledby="app-menu-title" class="modal modal-start">/, file);
     assert.match(code, /data-shm-menu-open="app-menu" aria-haspopup="dialog" aria-controls="app-menu" aria-expanded="false"/, file);
     assert.match(code, /<h2 id="app-menu-title"/, file);
     assert.equal(code.match(/aria-label="Закрыть меню"/g).length, 2, `${file}: × и подложка`);
     assert.match(code, /class="modal-box [^"]*outline-none" tabindex="-1" autofocus>/, `${file}: фокус на панели, а не обводка на ×`);
     assert.match(code, /class="modal-backdrop"/, file);
     assert.match(code, /data-shm-menu-body class="[^"]*overflow-y-auto[^"]*overscroll-contain/, file);
-    for (const inset of ['top', 'right', 'bottom']) assert.ok(code.includes(`env(safe-area-inset-${inset})`), `${file}: safe area ${inset}`);
+    for (const inset of ['top', 'left', 'bottom']) assert.ok(code.includes(`env(safe-area-inset-${inset})`), `${file}: safe area ${inset}`);
     assert.match(code, /aria-current="page"/, `${file}: текущий пункт`);
-    assert.doesNotMatch(code, /touch-(none|action)|swipe|ontouch/, `${file}: системные жесты не перехватываются`);
+    assert.match(code, /data-shm-menu-swipe="app-menu"/, file);
+    assert.doesNotMatch(code, /touch-(none|action)|ontouch/, `${file}: системные жесты не перехватываются`);
   }
 });
 
