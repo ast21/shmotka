@@ -1,7 +1,7 @@
 /* Витрина подключает Shmotka так же, как проект. */
 @import "tailwindcss" source(none);
 @plugin "daisyui" { themes: false; }
-@import "../css/shmotka.css";
-@import "../css/fonts.css";
+@import "../theme/shmotka.css";
+@import "../theme/fonts.css";
 @source "./dist/index.html";
-@source "../snippets";
+@source "../examples/snippets";

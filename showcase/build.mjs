@@ -1,21 +1,21 @@
-// Builds the showcase into showcase/dist: index.html from snippets/*.html and docs/ai.md,
+// Builds the showcase into showcase/dist: index.html from examples/snippets/ and docs/ai.md,
 // app.css compiled by Tailwind + daisyUI with the theme, exactly as a project would.
 //   npm run showcase
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { ROOT, loadTokens } from '../scripts/lib/tokens.mjs';
 
 const DIST = join(ROOT, 'showcase', 'dist');
 
-export function readSnippets(dir = join(ROOT, 'snippets')) {
-  return readdirSync(dir).filter((f) => f.endsWith('.html')).sort().map((file) => {
+export function readSnippets(dir = join(ROOT, 'examples', 'snippets')) {
+  return readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html')).sort((a, b) => basename(a).localeCompare(basename(b))).map((file) => {
     const src = readFileSync(join(dir, file), 'utf8');
     const m = /^<!--\s*@snippet\s+(.*?)\s*-->\n/s.exec(src);
     if (!m) throw new Error(`${file}: первая строка должна быть <!-- @snippet title="…" about="…" -->`);
     const attrs = Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map((a) => [a[1], a[2]]));
     if (!attrs.title || !attrs.about) throw new Error(`${file}: нужны title и about`);
-    return { file, id: file.replace(/^\d+-/, '').replace(/\.html$/, ''), ...attrs, code: src.slice(m[0].length).trim() };
+    return { file, id: basename(file).replace(/^\d+-/, '').replace(/\.html$/, ''), ...attrs, code: src.slice(m[0].length).trim() };
   });
 }
 
@@ -30,12 +30,17 @@ export function renderPage({ snippets, ai, tokens, version }) {
           <pre class="rounded-box bg-base-300 border border-line p-4 pt-12 sm:pt-4 sm:pr-28 overflow-x-auto font-mono text-[13px] leading-5" data-lang="${lang}"><code id="${id}">${esc(code)}</code></pre>
           <button class="btn btn-xs absolute top-3 right-3" data-copy="${id}">Скопировать</button>
         </div>`;
-  const nav = snippets.map((s) => `<li><a href="#${s.id}">${esc(s.title)}</a></li>`).join('\n          ');
+  const groups = [['components', 'Компоненты'], ['layouts', 'Раскладки'], ['pwa', 'PWA']];
+  const nav = groups.map(([group, label]) => {
+    const links = snippets.filter((s) => s.file.startsWith(group + '/'))
+      .map((s) => `<li><a href="#${s.id}">${esc(s.title)}</a></li>`).join('\n          ');
+    return `<li class="menu-title">${label}</li>${links}`;
+  }).join('\n          ');
   const cards = snippets.map((s) => `
       <section id="${s.id}" class="flex flex-col gap-3 scroll-mt-20">
         <div class="flex flex-wrap items-baseline gap-x-3">
           <h2 class="font-display text-xl font-semibold">${esc(s.title)}</h2>
-          <span class="font-mono text-xs text-muted">snippets/${s.file}</span>
+          <span class="font-mono text-xs text-muted">examples/snippets/${s.file}</span>
         </div>
         <p class="text-muted max-w-prose">${esc(s.about)}</p>
         <div class="rounded-box border border-line overflow-hidden bg-base-300 flex justify-center">
@@ -201,8 +206,8 @@ export function buildSite() {
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(DIST, { recursive: true });
   writeFileSync(join(DIST, 'index.html'), renderPage({ snippets, ai, tokens, version }));
-  cpSync(join(ROOT, 'fonts'), join(DIST, 'fonts'), { recursive: true });
-  cpSync(join(ROOT, 'js', 'menu.js'), join(DIST, 'menu.js'));
+  cpSync(join(ROOT, 'theme', 'fonts'), join(DIST, 'fonts'), { recursive: true });
+  cpSync(join(ROOT, 'pwa', 'src', 'browser', 'menu.js'), join(DIST, 'menu.js'));
   const cli = join(ROOT, 'node_modules', '@tailwindcss', 'cli', 'dist', 'index.mjs');
   execFileSync(process.execPath, [cli, '-i', join(ROOT, 'showcase', 'app.css'), '-o', join(DIST, 'app.css'), '--minify'], { cwd: ROOT, stdio: 'pipe' });
   return { dist: DIST, snippets };

@@ -2,7 +2,7 @@
 # All project checks in one place: CI runs this script on every PR.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-node scripts/build.mjs --check     # css/shmotka.css matches tokens/tokens.json
+node scripts/build.mjs --check     # theme/shmotka.css matches theme/tokens.json
 node scripts/check-contrast.mjs    # WCAG contrast in both themes for every accent
 node scripts/build-pwa.mjs --check # pwa/dist matches pwa/src (types included)
 node --test test/*.test.mjs        # colour maths, PWA kit, push, real builds from the packed tarball

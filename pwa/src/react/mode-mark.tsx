@@ -8,7 +8,7 @@ function PwaLogo({ className }: { className: string }) {
   </svg>;
 }
 
-/** The mode mark of Shmotka (snippets/17-pwa-mode.html): Globe + WEB in a browser tab, the PWA logo in the
+/** The mode mark of Shmotka (examples/snippets/pwa/17-pwa-mode.html): Globe + WEB in a browser tab, the PWA logo in the
  *  installed app. Pure CSS (display-mode: standalone), so it is right from the first paint. */
 export function ModeMark({ className = 'text-base-content', globe = 12, logo = 'h-2.5' }: {
   className?: string; globe?: number; logo?: string;

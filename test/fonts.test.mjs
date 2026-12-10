@@ -1,4 +1,4 @@
-// Fonts ship inside the package: css/fonts.css points at /fonts/*, bin/shmotka-fonts copies the files there.
+// Fonts ship inside the package: theme/fonts.css points at /fonts/*, bin/shmotka-fonts copies the files there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -7,11 +7,11 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { ROOT } from '../scripts/lib/tokens.mjs';
 
-const BIN = join(ROOT, 'bin', 'shmotka-fonts.mjs');
-const FONTS = readdirSync(join(ROOT, 'fonts'));
+const BIN = join(ROOT, 'theme', 'cli', 'shmotka-fonts.mjs');
+const FONTS = readdirSync(join(ROOT, 'theme', 'fonts'));
 
-test('каждый url() в css/fonts.css ведёт на файл из fonts/', () => {
-  const css = readFileSync(join(ROOT, 'css', 'fonts.css'), 'utf8');
+test('каждый url() в theme/fonts.css ведёт на файл из fonts/', () => {
+  const css = readFileSync(join(ROOT, 'theme', 'fonts.css'), 'utf8');
   const urls = [...css.matchAll(/url\(\/fonts\/([^)]+)\)/g)].map((m) => m[1]);
   assert.ok(urls.length >= 5);
   for (const u of urls) assert.ok(FONTS.includes(u), `нет fonts/${u}`);

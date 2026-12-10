@@ -1,6 +1,6 @@
 /* Шрифты Shmotka своими файлами вместо Google Fonts: Inter, JetBrains Mono, Space Grotesk
    (вариативные, @fontsource-variable, лицензия OFL). Страница не ждёт чужой сервер, service worker кладёт их в кеш.
-   Подключение: @import "shmotka/fonts"; файлы из node_modules/shmotka/fonts проект отдаёт по адресу /fonts/
+   Подключение: @import "shmotka/fonts"; файлы из node_modules/shmotka/theme/fonts проект отдаёт по адресу /fonts/
    (копирует их туда `npx shmotka-fonts public/fonts`). */
 @font-face { font-family: Inter; font-style: normal; font-display: swap; font-weight: 100 900;
   src: url(/fonts/inter-latin-wght-normal.woff2) format("woff2");
