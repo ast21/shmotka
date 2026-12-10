@@ -1,6 +1,6 @@
 {
   "name": "shmotka",
-  "version": "0.12.3",
+  "version": "0.12.4",
   "description": "Shmotka — тема daisyUI, шпаргалка фрагментов и общая оболочка PWA для личных проектов: общий вид, под проект меняется только акцент.",
   "private": true,
   "type": "module",
