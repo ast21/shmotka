@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export type Run = { phase: 'off' | 'loading' | 'finishing'; since: number; id: number };
 
@@ -11,14 +11,56 @@ export function nextRun(run: Run, active: boolean, done: number): Run {
 
 export type TopLoaderProps = {
   active: boolean;
-  /** Count of successful loads. Raise it when one ends well: only then does the line run to the end. */
-  done: number;
   label?: string;
-};
+} & ({
+  variant?: 'laser';
+  /** Accepted for callers that still pass the old completion counter. */
+  done?: number;
+} | {
+  variant: 'progress';
+  /** Count of successful loads. Raise it when one ends well. */
+  done: number;
+});
+
+export function TopLoader(props: TopLoaderProps) {
+  return props.variant === 'progress'
+    ? <ProgressLoader {...props} />
+    : <LaserLoader active={props.active} label={props.label} />;
+}
+
+const LASER_PASS_MS = 700;
+
+function LaserLoader({ active, label = 'Загрузка' }: Pick<TopLoaderProps, 'active' | 'label'>) {
+  const [visible, setVisible] = useState(active);
+  const name = useRef(label);
+  if (active) {
+    name.current = label;
+    if (!visible) setVisible(true);
+  }
+
+  useEffect(() => {
+    if (active || !visible) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisible(false);
+      return;
+    }
+    // A hidden tab may delay CSS animation events.
+    const timeout = window.setTimeout(() => setVisible(false), LASER_PASS_MS + 50);
+    return () => window.clearTimeout(timeout);
+  }, [active, visible]);
+
+  if (!visible) return null;
+  return <div role="progressbar" aria-label={name.current}
+    className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-10 h-0.5 overflow-hidden print:hidden">
+    <div aria-hidden="true" className="shm-pwa-laser h-full bg-primary"
+      style={{ animationDuration: `${LASER_PASS_MS}ms` }}
+      onAnimationIteration={() => { if (!active) setVisible(false); }} />
+  </div>;
+}
 
 /** The line at the top: creeps towards 90% while something loads, runs to the right edge only after a success.
  *  daisyUI moves the value with a .3s transition and switches it off for prefers-reduced-motion. */
-export function TopLoader({ active, done, label = 'Загрузка' }: TopLoaderProps) {
+function ProgressLoader({ active, done, label = 'Загрузка' }: Extract<TopLoaderProps, { variant: 'progress' }>) {
   const bar = useRef<HTMLProgressElement>(null);
   const name = useRef(label);
   if (active) name.current = label;

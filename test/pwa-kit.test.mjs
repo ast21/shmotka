@@ -7,7 +7,7 @@ import { House, Bell } from 'lucide-react';
 import { html } from 'hono/html';
 import { definePwa } from '../pwa/dist/config.js';
 import { htmlDocument, webManifest, serviceWorker, THEME_COLORS } from '../pwa/dist/server/index.js';
-import { AppShell, ModeMark, nextRun } from '../pwa/dist/react/index.js';
+import { AppShell, ModeMark, TopLoader, nextRun } from '../pwa/dist/react/index.js';
 import { loadTokens } from '../scripts/lib/tokens.mjs';
 
 const app = definePwa({
@@ -200,7 +200,7 @@ test('оболочка: свой список меню, dock и подсветк
   assert.match(out, /<nav data-shm-dock="" class="dock dock-sm /);
   assert.match(out, /<a href="\/" data-tab="home" aria-current="page" class="">/);
   assert.match(out, /<a href="\/notifications" data-tab="bell" class="dock-active text-primary">/);
-  assert.match(out, /<progress max="100" aria-label="Загрузка"/);
+  assert.match(out, /role="progressbar" aria-label="Загрузка"/);
   assert.ok(!shell({ app: { ...app, dock }, dock: false }).includes('data-shm-dock'));
 });
 
@@ -222,4 +222,14 @@ test('лоадер: до конца только после успеха; нов
   const again = nextRun(finishing, true, 1);
   assert.deepEqual([again.phase, again.id], ['loading', finishing.id + 1]);
   assert.equal(nextRun(again, false, 1).phase, 'off');
+});
+
+test('по умолчанию верхний индикатор показывает движущуюся полосу', () => {
+  const render = (active) => renderToStaticMarkup(h(TopLoader, { active, label: 'Открывается раздел' }));
+  assert.equal(render(false), '');
+  const markup = render(true);
+  assert.match(markup, /role="progressbar"/);
+  assert.match(markup, /shm-pwa-laser/);
+  assert.match(markup, /aria-label="Открывается раздел"/);
+  assert.doesNotMatch(markup, /\bvalue=/);
 });
