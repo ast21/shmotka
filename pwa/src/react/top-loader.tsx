@@ -11,6 +11,8 @@ export function nextRun(run: Run, active: boolean, done: number): Run {
 
 export type TopLoaderProps = {
   active: boolean;
+  /** Increment synchronously for each load start to retain starts batched before a render. */
+  started?: number;
   label?: string;
 } & ({
   variant?: 'laser';
@@ -25,36 +27,41 @@ export type TopLoaderProps = {
 export function TopLoader(props: TopLoaderProps) {
   return props.variant === 'progress'
     ? <ProgressLoader {...props} />
-    : <LaserLoader active={props.active} label={props.label} />;
+    : <LaserLoader active={props.active} started={props.started} label={props.label} />;
 }
 
 const LASER_PASS_MS = 700;
 
-function LaserLoader({ active, label = 'Загрузка' }: Pick<TopLoaderProps, 'active' | 'label'>) {
-  const [visible, setVisible] = useState(active);
+function LaserLoader({ active, started, label = 'Загрузка' }: Pick<TopLoaderProps, 'active' | 'started' | 'label'>) {
+  const [run, setRun] = useState({ visible: active, started, id: 0 });
   const name = useRef(label);
-  if (active) {
-    name.current = label;
-    if (!visible) setVisible(true);
+  const finishAfter = useRef(Infinity);
+  const newStart = started !== undefined && run.started !== undefined && started !== run.started;
+  if (active || newStart) name.current = label;
+  if (newStart || (active && !run.visible) || run.started !== started) {
+    setRun({ visible: active || newStart || run.visible, started, id: run.id + (newStart || (active && !run.visible) ? 1 : 0) });
   }
 
   useEffect(() => {
-    if (active || !visible) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVisible(false);
-      return;
-    }
-    // A hidden tab may delay CSS animation events.
-    const timeout = window.setTimeout(() => setVisible(false), LASER_PASS_MS + 50);
+    if (active || !run.visible) return;
+    // Give a fast transition a complete, visible pass. Never delay the new screen.
+    // Reduced motion gets a stationary indicator for a short, perceptible interval.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    finishAfter.current = Date.now() + LASER_PASS_MS;
+    const duration = reduced ? 200 : LASER_PASS_MS * 2 + 50;
+    const timeout = window.setTimeout(() => setRun((current) =>
+      current.id === run.id ? { ...current, visible: false } : current), duration);
     return () => window.clearTimeout(timeout);
-  }, [active, visible]);
+  }, [active, run.visible, run.id]);
 
-  if (!visible) return null;
+  if (!run.visible && !active && !newStart) return null;
   return <div role="progressbar" aria-label={name.current}
     className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-10 h-0.5 overflow-hidden print:hidden">
     <div aria-hidden="true" className="shm-pwa-laser h-full bg-primary"
       style={{ animationDuration: `${LASER_PASS_MS}ms` }}
-      onAnimationIteration={() => { if (!active) setVisible(false); }} />
+      onAnimationIteration={() => {
+        if (!active && Date.now() >= finishAfter.current) setRun((current) => ({ ...current, visible: false }));
+      }} />
   </div>;
 }
 

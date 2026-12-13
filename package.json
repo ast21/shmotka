@@ -1,6 +1,6 @@
 {
   "name": "shmotka",
-  "version": "0.12.6",
+  "version": "0.12.7",
   "description": "Shmotka — тема daisyUI, шпаргалка фрагментов и общая оболочка PWA для личных проектов: общий вид, под проект меняется только акцент.",
   "private": true,
   "type": "module",
@@ -93,6 +93,7 @@
     "lucide-react": "1.89.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-test-renderer": "^19.3.1",
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2"
   },

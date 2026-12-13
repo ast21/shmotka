@@ -11,32 +11,36 @@ export function nextRun(run, active, done) {
 export function TopLoader(props) {
     return props.variant === 'progress'
         ? _jsx(ProgressLoader, { ...props })
-        : _jsx(LaserLoader, { active: props.active, label: props.label });
+        : _jsx(LaserLoader, { active: props.active, started: props.started, label: props.label });
 }
 const LASER_PASS_MS = 700;
-function LaserLoader({ active, label = 'Загрузка' }) {
-    const [visible, setVisible] = useState(active);
+function LaserLoader({ active, started, label = 'Загрузка' }) {
+    const [run, setRun] = useState({ visible: active, started, id: 0 });
     const name = useRef(label);
-    if (active) {
+    const finishAfter = useRef(Infinity);
+    const newStart = started !== undefined && run.started !== undefined && started !== run.started;
+    if (active || newStart)
         name.current = label;
-        if (!visible)
-            setVisible(true);
+    if (newStart || (active && !run.visible) || run.started !== started) {
+        setRun({ visible: active || newStart || run.visible, started, id: run.id + (newStart || (active && !run.visible) ? 1 : 0) });
     }
     useEffect(() => {
-        if (active || !visible)
+        if (active || !run.visible)
             return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setVisible(false);
-            return;
-        }
-        // A hidden tab may delay CSS animation events.
-        const timeout = window.setTimeout(() => setVisible(false), LASER_PASS_MS + 50);
+        // Give a fast transition a complete, visible pass. Never delay the new screen.
+        // Reduced motion gets a stationary indicator for a short, perceptible interval.
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        finishAfter.current = Date.now() + LASER_PASS_MS;
+        const duration = reduced ? 200 : LASER_PASS_MS * 2 + 50;
+        const timeout = window.setTimeout(() => setRun((current) => current.id === run.id ? { ...current, visible: false } : current), duration);
         return () => window.clearTimeout(timeout);
-    }, [active, visible]);
-    if (!visible)
+    }, [active, run.visible, run.id]);
+    if (!run.visible && !active && !newStart)
         return null;
-    return _jsx("div", { role: "progressbar", "aria-label": name.current, className: "fixed inset-x-0 top-[env(safe-area-inset-top)] z-10 h-0.5 overflow-hidden print:hidden", children: _jsx("div", { "aria-hidden": "true", className: "shm-pwa-laser h-full bg-primary", style: { animationDuration: `${LASER_PASS_MS}ms` }, onAnimationIteration: () => { if (!active)
-                setVisible(false); } }) });
+    return _jsx("div", { role: "progressbar", "aria-label": name.current, className: "fixed inset-x-0 top-[env(safe-area-inset-top)] z-10 h-0.5 overflow-hidden print:hidden", children: _jsx("div", { "aria-hidden": "true", className: "shm-pwa-laser h-full bg-primary", style: { animationDuration: `${LASER_PASS_MS}ms` }, onAnimationIteration: () => {
+                if (!active && Date.now() >= finishAfter.current)
+                    setRun((current) => ({ ...current, visible: false }));
+            } }) });
 }
 /** The line at the top: creeps towards 90% while something loads, runs to the right edge only after a success.
  *  daisyUI moves the value with a .3s transition and switches it off for prefers-reduced-motion. */

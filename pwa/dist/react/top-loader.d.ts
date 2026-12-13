@@ -7,6 +7,8 @@ export type Run = {
 export declare function nextRun(run: Run, active: boolean, done: number): Run;
 export type TopLoaderProps = {
     active: boolean;
+    /** Increment synchronously for each load start to retain starts batched before a render. */
+    started?: number;
     label?: string;
 } & ({
     variant?: 'laser';
