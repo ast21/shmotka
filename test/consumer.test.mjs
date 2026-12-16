@@ -84,10 +84,13 @@ test('вариант standalone: даёт CSS по display-mode и по data-shm
     + '<span class="not-standalone:hidden">TAB</span><span class="standalone:touch-pan-x">x</span>');
   assert.match(out, /@media \(display-mode:\s*standalone\)[\s\S]{0,80}standalone\\:hidden/);
   assert.match(out, /@media \(display-mode:\s*standalone\)[\s\S]{0,80}standalone\\:inline-flex/);
-  assert.match(out, /standalone\\:hidden:is\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
-  assert.match(out, /standalone\\:inline-flex:is\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
-  assert.match(out, /standalone\\:touch-pan-x:is\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
-  assert.match(out, /@media not \(display-mode:\s*standalone\)[\s\S]{0,120}not-standalone\\:hidden:is\(html:not\(\[data-shm-app\]\), html:not\(\[data-shm-app\]\) \*\)/);
+  assert.match(out, /standalone\\:hidden:where\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
+  assert.match(out, /standalone\\:inline-flex:where\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
+  assert.match(out, /standalone\\:touch-pan-x:where\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
+  assert.match(out, /@media not \(display-mode:\s*standalone\)[\s\S]{0,120}not-standalone\\:hidden:where\(html:not\(\[data-shm-app\]\), html:not\(\[data-shm-app\]\) \*\)/);
+  // :where() не добавляет специфичности: утилита остаётся (0,1,0), и более поздний класс того же слоя её перебивает.
+  // :is() поднял бы её до (0,2,1) — у обоих вариантов, не только у not-standalone:.
+  assert.doesNotMatch(out, /standalone\\:[\w-]+:is\(/);
 });
 
 test('пункт меню выше текста держит содержимое по середине строки', () => {

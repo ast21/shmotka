@@ -49,13 +49,15 @@ test('на iPhone во вкладке Safari — подсказка устано
   assert.equal(pushSupport(), 'unsupported');
 });
 
-test('iOS-оболочка (data-shm-app на <html>): подсказки установки нет, без веб-push — unsupported', async () => {
+test('iOS-оболочка (data-shm-app на <html>): веб-push нет даже при наличии API — unsupported', async () => {
   const env = browser({ ua: 'iPhone', app: true, push: false });
   assert.equal(pushSupport(), 'unsupported');
   assert.deepEqual(await pushState(), { state: 'unsupported' });
   assert.deepEqual(env.log, []);
   browser({ ua: 'iPhone', app: true });
-  assert.equal(pushSupport(), 'ok');
+  assert.equal(pushSupport(), 'unsupported');
+  browser({ app: true });
+  assert.equal(pushSupport(), 'unsupported');
 });
 
 test('состояние: не настроено, запрещено, выключено, включено только когда подписка своя', async () => {

@@ -86,11 +86,11 @@ export function build(tokens) {
   // which the iOS WKWebView shell sets from the first paint), `not-standalone:` is a browser tab.
   // Pure CSS: no script, no flash. Used by the mode mark (examples/snippets/pwa/17-pwa-mode.html).
   L.push('/* Режим страницы: standalone: — установленное приложение (display-mode: standalone или data-shm-app на <html>), not-standalone: — вкладка браузера. */');
-  L.push('@custom-variant standalone (@media (display-mode: standalone), &:is(html[data-shm-app], html[data-shm-app] *));');
+  L.push('@custom-variant standalone (@media (display-mode: standalone), &:where(html[data-shm-app], html[data-shm-app] *));');
   // not- is defined by hand: the built-in not- cannot negate a variant made of several branches (media + selector).
   L.push('@custom-variant not-standalone {');
   L.push('  @media not (display-mode: standalone) {');
-  L.push('    &:is(html:not([data-shm-app]), html:not([data-shm-app]) *) {');
+  L.push('    &:where(html:not([data-shm-app]), html:not([data-shm-app]) *) {');
   L.push('      @slot;');
   L.push('    }');
   L.push('  }');

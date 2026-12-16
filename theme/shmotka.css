@@ -179,10 +179,10 @@
 }
 
 /* Режим страницы: standalone: — установленное приложение (display-mode: standalone или data-shm-app на <html>), not-standalone: — вкладка браузера. */
-@custom-variant standalone (@media (display-mode: standalone), &:is(html[data-shm-app], html[data-shm-app] *));
+@custom-variant standalone (@media (display-mode: standalone), &:where(html[data-shm-app], html[data-shm-app] *));
 @custom-variant not-standalone {
   @media not (display-mode: standalone) {
-    &:is(html:not([data-shm-app]), html:not([data-shm-app]) *) {
+    &:where(html:not([data-shm-app]), html:not([data-shm-app]) *) {
       @slot;
     }
   }
