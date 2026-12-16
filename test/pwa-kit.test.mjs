@@ -225,21 +225,11 @@ test('лоадер: до конца только после успеха; нов
   assert.equal(nextRun(again, false, 1).phase, 'off');
 });
 
-test('по умолчанию верхний индикатор — полоса прогресса', () => {
-  const render = (active) => renderToStaticMarkup(h(TopLoader, { active, done: 0, label: 'Открывается раздел' }));
-  assert.equal(render(false), '');
-  const markup = render(true);
+test('верхний индикатор — полоса прогресса; variant: progress совместим', () => {
+  const render = (props) => renderToStaticMarkup(h(TopLoader, { done: 0, label: 'Открывается раздел', ...props }));
+  assert.equal(render({ active: false }), '');
+  const markup = render({ active: true });
   assert.match(markup, /<progress max="100" aria-label="Открывается раздел"/);
   assert.match(markup, /class="progress progress-primary/);
-  assert.doesNotMatch(markup, /shm-pwa-laser/);
-});
-
-test('лазер остаётся по variant: laser, счётчик ему не нужен', () => {
-  const render = (active) => renderToStaticMarkup(h(TopLoader, { active, variant: 'laser', label: 'Открывается раздел' }));
-  assert.equal(render(false), '');
-  const markup = render(true);
-  assert.match(markup, /role="progressbar"/);
-  assert.match(markup, /shm-pwa-laser/);
-  assert.match(markup, /aria-label="Открывается раздел"/);
-  assert.doesNotMatch(markup, /\bvalue=/);
+  assert.equal(render({ active: true, variant: 'progress' }), markup);
 });
