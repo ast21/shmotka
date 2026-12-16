@@ -254,8 +254,9 @@ addEventListener('shmotka:pwa-update', (e) => { if (draft()) e.preventDefault();
 во вкладке браузера — Lucide Globe и **WEB**, в установленном приложении — логотип **PWA**.
 Разметка — [`examples/snippets/pwa/17-pwa-mode.html`](examples/snippets/pwa/17-pwa-mode.html), оба варианта лежат в ней рядом, а виден нужный.
 
-Переключает чистый CSS (`display-mode: standalone`) — вариантом `standalone:` из темы
-(`standalone:hidden`, `hidden standalone:inline-flex`, `not-standalone:…`). Скрипта нет, поэтому нет и мигания.
+Переключает чистый CSS — вариант `standalone:` из темы (`standalone:hidden`, `hidden standalone:inline-flex`,
+`not-standalone:…`): `display-mode: standalone` или атрибут `data-shm-app` на `<html>`, который iOS-оболочка
+(WKWebView) ставит с начала загрузки. Скрипта нет, поэтому нет и мигания.
 JS-запасного варианта (`navigator.standalone`) намеренно нет: добавим, только если на настоящем устройстве
 media-запрос не сработает.
 

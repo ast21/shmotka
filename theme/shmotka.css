@@ -178,8 +178,15 @@
   --shadow-lg: var(--shm-shadow-lg);
 }
 
-/* Режим страницы: standalone: — установленное приложение, not-standalone: — вкладка браузера. */
-@custom-variant standalone (@media (display-mode: standalone));
+/* Режим страницы: standalone: — установленное приложение (display-mode: standalone или data-shm-app на <html>), not-standalone: — вкладка браузера. */
+@custom-variant standalone (@media (display-mode: standalone), &:where(html[data-shm-app], html[data-shm-app] *));
+@custom-variant not-standalone {
+  @media not (display-mode: standalone) {
+    &:where(html:not([data-shm-app]), html:not([data-shm-app]) *) {
+      @slot;
+    }
+  }
+}
 
 /* Доводка daisyUI под правила системы. */
 @layer utilities {

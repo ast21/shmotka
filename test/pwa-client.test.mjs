@@ -5,7 +5,7 @@ import { pushSupport, pushState, enablePush, disablePush, testPush } from '../pw
 
 const KEY = Buffer.alloc(65, 4).toString('base64url');
 
-function browser({ ua = 'Chrome', standalone = false, permission = 'default', answer = 'granted', subscription = null, push = true, server = {} } = {}) {
+function browser({ ua = 'Chrome', standalone = false, app = false, permission = 'default', answer = 'granted', subscription = null, push = true, server = {} } = {}) {
   const log = [];
   let current = subscription;
   const make = (endpoint, key = KEY) => ({
@@ -26,6 +26,7 @@ function browser({ ua = 'Chrome', standalone = false, permission = 'default', an
   const Notification = { permission, async requestPermission() { log.push('permission'); this.permission = answer; return answer; } };
   set('Notification', Notification);
   set('window', { matchMedia: () => ({ matches: standalone }), Notification, ...(push ? { PushManager: {} } : {}) });
+  set('document', { documentElement: { hasAttribute: (name) => app && name === 'data-shm-app' } });
   set('fetch', async (url, init) => {
     log.push(`${init.method} ${url}`);
     const reply = server[`${init.method} ${url}`];
@@ -45,6 +46,17 @@ test('на iPhone во вкладке Safari — подсказка устано
   browser({ ua: 'iPhone', standalone: true });
   assert.equal(pushSupport(), 'ok');
   browser({ push: false });
+  assert.equal(pushSupport(), 'unsupported');
+});
+
+test('iOS-оболочка (data-shm-app на <html>): веб-push нет даже при наличии API — unsupported', async () => {
+  const env = browser({ ua: 'iPhone', app: true, push: false });
+  assert.equal(pushSupport(), 'unsupported');
+  assert.deepEqual(await pushState(), { state: 'unsupported' });
+  assert.deepEqual(env.log, []);
+  browser({ ua: 'iPhone', app: true });
+  assert.equal(pushSupport(), 'unsupported');
+  browser({ app: true });
   assert.equal(pushSupport(), 'unsupported');
 });
 

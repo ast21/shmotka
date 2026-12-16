@@ -1,5 +1,9 @@
-/** 'install': iPhone and iPad give push only to an app added to the Home Screen (iOS 16.4+). */
+/** 'install': iPhone and iPad give push only to an app added to the Home Screen (iOS 16.4+).
+ *  data-shm-app on <html> marks the iOS WKWebView shell: web push does not work there even when
+ *  the APIs exist, so the answer is always 'unsupported'. */
 export function pushSupport() {
+    if (document.documentElement.hasAttribute('data-shm-app'))
+        return 'unsupported';
     const nav = navigator;
     const ios = /iP(hone|ad|od)/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
     if (ios && !nav.standalone && !window.matchMedia('(display-mode: standalone)').matches)

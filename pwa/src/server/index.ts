@@ -39,7 +39,7 @@ export function htmlDocument(options: DocumentOptions): Html {
   const register = serviceWorker
     ? html`<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('${raw(serviceWorker)}').catch(function () {});</script>` : '';
   return html`<!doctype html>
-<html lang="${lang}" ${accent} class="[@media(display-mode:standalone)]:touch-pan-x [@media(display-mode:standalone)]:touch-pan-y"><head>
+<html lang="${lang}" ${accent} class="standalone:touch-pan-x standalone:touch-pan-y"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${title} — ${app.name}</title>
 <meta name="theme-color" content="${THEME_COLORS.dark}" media="(prefers-color-scheme: dark)">
