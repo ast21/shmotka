@@ -82,10 +82,19 @@ export function build(tokens) {
   // (daisyUI derives it from the button's own fill, which disappears on a white surface).
   const coloured = ['primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error', 'ghost', 'link', 'soft', 'outline', 'dash', 'active']
     .map((m) => `.btn-${m}`).join(', ');
-  // Mode of the page: `standalone:` is the installed app (display-mode: standalone), `not-standalone:` is a browser tab.
+  // Mode of the page: `standalone:` is the installed app (display-mode: standalone, or data-shm-app on <html>,
+  // which the iOS WKWebView shell sets from the first paint), `not-standalone:` is a browser tab.
   // Pure CSS: no script, no flash. Used by the mode mark (examples/snippets/pwa/17-pwa-mode.html).
-  L.push('/* Режим страницы: standalone: — установленное приложение, not-standalone: — вкладка браузера. */');
-  L.push('@custom-variant standalone (@media (display-mode: standalone));');
+  L.push('/* Режим страницы: standalone: — установленное приложение (display-mode: standalone или data-shm-app на <html>), not-standalone: — вкладка браузера. */');
+  L.push('@custom-variant standalone (@media (display-mode: standalone), &:is(html[data-shm-app], html[data-shm-app] *));');
+  // not- is defined by hand: the built-in not- cannot negate a variant made of several branches (media + selector).
+  L.push('@custom-variant not-standalone {');
+  L.push('  @media not (display-mode: standalone) {');
+  L.push('    &:is(html:not([data-shm-app]), html:not([data-shm-app]) *) {');
+  L.push('      @slot;');
+  L.push('    }');
+  L.push('  }');
+  L.push('}');
   L.push('');
   L.push('/* Доводка daisyUI под правила системы. */');
   L.push('@layer utilities {');

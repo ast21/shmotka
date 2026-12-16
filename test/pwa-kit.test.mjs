@@ -32,6 +32,7 @@ test('цвета рамки браузера — фоны тем Shmotka', () =>
 test('документ: акцент, тема до стилей, манифест, iOS и service worker; название экранируется', async () => {
   const page = String(await htmlDocument({ app, title: 'Раздел <x>', body: html`<p>тело</p>`, css: '/app.css?v=1', head: html`<link rel="preload" href="/a">` }));
   assert.match(page, /^<!doctype html>\n<html lang="ru" data-accent="inbox"/);
+  assert.ok(page.includes('class="standalone:touch-pan-x standalone:touch-pan-y"'), 'жесты приложения — вариантом standalone:');
   assert.ok(page.includes('<title>Раздел &lt;x&gt; — Демо &lt;1&gt;</title>'));
   assert.ok(page.indexOf('demo-theme') < page.indexOf('rel="stylesheet"'));
   for (const part of ['rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials"', 'viewport-fit=cover', 'apple-mobile-web-app-capable',
@@ -126,7 +127,7 @@ test('страницы и API идут в сеть и не кешируются;
   assert.equal(offline.status, 503);
   assert.equal(offline.headers.get('Cache-Control'), 'no-store');
   const text = await offline.text();
-  for (const part of ['Нет связи', 'data-accent="inbox"', 'demo-theme', 'href="/app.css"', 'Демо &lt;1&gt;']) assert.ok(text.includes(part), part);
+  for (const part of ['Нет связи', 'data-accent="inbox"', 'demo-theme', 'href="/app.css"', 'Демо &lt;1&gt;', 'standalone:touch-pan-x standalone:touch-pan-y']) assert.ok(text.includes(part), part);
   assert.match(await (await env.dispatch('/ops', 'navigate', 'POST')).text(), /проверьте результат перед повтором/);
 });
 

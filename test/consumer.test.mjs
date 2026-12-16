@@ -79,10 +79,15 @@ test('встроенные темы daisyUI отключены', () => {
   assert.doesNotMatch(css, /\[data-theme=["']?cupcake/);
 });
 
-test('вариант standalone: даёт CSS по display-mode, без скрипта', () => {
-  const out = compile(PROJECT, '<span class="standalone:hidden">WEB</span><span class="hidden standalone:inline-flex">PWA</span>');
+test('вариант standalone: даёт CSS по display-mode и по data-shm-app на <html>, без скрипта', () => {
+  const out = compile(PROJECT, '<span class="standalone:hidden">WEB</span><span class="hidden standalone:inline-flex">PWA</span>'
+    + '<span class="not-standalone:hidden">TAB</span><span class="standalone:touch-pan-x">x</span>');
   assert.match(out, /@media \(display-mode:\s*standalone\)[\s\S]{0,80}standalone\\:hidden/);
   assert.match(out, /@media \(display-mode:\s*standalone\)[\s\S]{0,80}standalone\\:inline-flex/);
+  assert.match(out, /standalone\\:hidden:is\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
+  assert.match(out, /standalone\\:inline-flex:is\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
+  assert.match(out, /standalone\\:touch-pan-x:is\(html\[data-shm-app\], html\[data-shm-app\] \*\)/);
+  assert.match(out, /@media not \(display-mode:\s*standalone\)[\s\S]{0,120}not-standalone\\:hidden:is\(html:not\(\[data-shm-app\]\), html:not\(\[data-shm-app\]\) \*\)/);
 });
 
 test('пункт меню выше текста держит содержимое по середине строки', () => {

@@ -1,11 +1,14 @@
 // The browser side of Web Push, for the current subscription of this device.
 export type PushState = 'unavailable' | 'install' | 'unsupported' | 'denied' | 'off' | 'on';
 
-/** 'install': iPhone and iPad give push only to an app added to the Home Screen (iOS 16.4+). */
+/** 'install': iPhone and iPad give push only to an app added to the Home Screen (iOS 16.4+).
+ *  data-shm-app on <html> marks the iOS WKWebView shell: it is already an app, but web push is not
+ *  available there, so the feature check below answers 'unsupported' instead of an install hint. */
 export function pushSupport(): 'ok' | 'install' | 'unsupported' {
   const nav = navigator as Navigator & { standalone?: boolean };
   const ios = /iP(hone|ad|od)/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
-  if (ios && !nav.standalone && !window.matchMedia('(display-mode: standalone)').matches) return 'install';
+  if (ios && !nav.standalone && !window.matchMedia('(display-mode: standalone)').matches
+    && !document.documentElement.hasAttribute('data-shm-app')) return 'install';
   return 'serviceWorker' in nav && 'PushManager' in window && 'Notification' in window ? 'ok' : 'unsupported';
 }
 

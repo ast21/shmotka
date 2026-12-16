@@ -55,7 +55,7 @@ export function serviceWorker(options) {
     const writeMessage = offline.writeMessage ?? 'Не удалось получить подтверждение. После восстановления связи проверьте результат перед повтором.';
     const accent = typeof app.accent === 'string' ? `data-accent="${app.accent}"`
         : `style="--shm-accent:${app.accent.dark}${app.accent.light ? `;--shm-accent-light:${app.accent.light}` : ''}${app.accent.fg ? `;--shm-accent-fg:${app.accent.fg}` : ''}"`;
-    const head = `<!doctype html><html lang="ru" ${accent} class="[@media(display-mode:standalone)]:touch-pan-x [@media(display-mode:standalone)]:touch-pan-y"><head><meta charset="utf-8">`
+    const head = `<!doctype html><html lang="ru" ${accent} class="standalone:touch-pan-x standalone:touch-pan-y"><head><meta charset="utf-8">`
         + '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         + `<title>${escape(title)} — ${escape(app.name)}</title><script>${themeScript(themeKey(app.id))}</script><link rel="stylesheet" href="${escape(css)}"></head>`
         + '<body class="bg-base-100 text-base-content min-h-screen">'
