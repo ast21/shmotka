@@ -201,7 +201,7 @@ test('оболочка: свой список меню, dock и подсветк
   assert.match(out, /<nav data-shm-dock="" class="dock dock-sm /);
   assert.match(out, /<a href="\/" data-tab="home" aria-current="page" class="">/);
   assert.match(out, /<a href="\/notifications" data-tab="bell" class="dock-active text-primary">/);
-  assert.match(out, /role="progressbar" aria-label="Загрузка"/);
+  assert.match(out, /<progress max="100" aria-label="Загрузка"/);
   assert.ok(!shell({ app: { ...app, dock }, dock: false }).includes('data-shm-dock'));
 });
 
@@ -225,12 +225,11 @@ test('лоадер: до конца только после успеха; нов
   assert.equal(nextRun(again, false, 1).phase, 'off');
 });
 
-test('по умолчанию верхний индикатор показывает движущуюся полосу', () => {
-  const render = (active) => renderToStaticMarkup(h(TopLoader, { active, label: 'Открывается раздел' }));
-  assert.equal(render(false), '');
-  const markup = render(true);
-  assert.match(markup, /role="progressbar"/);
-  assert.match(markup, /shm-pwa-laser/);
-  assert.match(markup, /aria-label="Открывается раздел"/);
-  assert.doesNotMatch(markup, /\bvalue=/);
+test('верхний индикатор — полоса прогресса; variant: progress совместим', () => {
+  const render = (props) => renderToStaticMarkup(h(TopLoader, { done: 0, label: 'Открывается раздел', ...props }));
+  assert.equal(render({ active: false }), '');
+  const markup = render({ active: true });
+  assert.match(markup, /<progress max="100" aria-label="Открывается раздел"/);
+  assert.match(markup, /class="progress progress-primary/);
+  assert.equal(render({ active: true, variant: 'progress' }), markup);
 });
