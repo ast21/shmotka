@@ -9,9 +9,9 @@ export function nextRun(run, active, done) {
     return { ...run, phase: done === run.since ? 'off' : 'finishing' };
 }
 export function TopLoader(props) {
-    return props.variant === 'progress'
-        ? _jsx(ProgressLoader, { ...props })
-        : _jsx(LaserLoader, { active: props.active, label: props.label });
+    return props.variant === 'laser'
+        ? _jsx(LaserLoader, { active: props.active, label: props.label })
+        : _jsx(ProgressLoader, { ...props });
 }
 const LASER_PASS_MS = 700;
 function LaserLoader({ active, label = 'Загрузка' }) {

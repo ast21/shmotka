@@ -13,19 +13,19 @@ export type TopLoaderProps = {
   active: boolean;
   label?: string;
 } & ({
-  variant?: 'laser';
-  /** Accepted for callers that still pass the old completion counter. */
-  done?: number;
-} | {
-  variant: 'progress';
+  variant?: 'progress';
   /** Count of successful loads. Raise it when one ends well. */
   done: number;
+} | {
+  variant: 'laser';
+  /** Accepted for callers that still pass the old completion counter. */
+  done?: number;
 });
 
 export function TopLoader(props: TopLoaderProps) {
-  return props.variant === 'progress'
-    ? <ProgressLoader {...props} />
-    : <LaserLoader active={props.active} label={props.label} />;
+  return props.variant === 'laser'
+    ? <LaserLoader active={props.active} label={props.label} />
+    : <ProgressLoader {...props} />;
 }
 
 const LASER_PASS_MS = 700;
@@ -60,7 +60,7 @@ function LaserLoader({ active, label = 'Загрузка' }: Pick<TopLoaderProps
 
 /** The line at the top: creeps towards 90% while something loads, runs to the right edge only after a success.
  *  daisyUI moves the value with a .3s transition and switches it off for prefers-reduced-motion. */
-function ProgressLoader({ active, done, label = 'Загрузка' }: Extract<TopLoaderProps, { variant: 'progress' }>) {
+function ProgressLoader({ active, done, label = 'Загрузка' }: Extract<TopLoaderProps, { done: number }>) {
   const bar = useRef<HTMLProgressElement>(null);
   const name = useRef(label);
   if (active) name.current = label;
