@@ -65,7 +65,7 @@ export function build(tokens) {
   const extra = [
     ['muted', 'fg-muted'], ['subtle', 'fg-subtle'], ['line', 'border'], ['line-strong', 'border-strong'],
     ['primary-soft', 'primary-soft'], ['primary-text', 'primary-text'],
-    ...Object.keys(dark.colors).filter((n) => n.endsWith('-soft') || n.startsWith('heat-') || n.startsWith('status-')).map((n) => [n, n]),
+    ...Object.keys(dark.colors).filter((n) => n.endsWith('-soft') || n.startsWith('heat-') || n.startsWith('tag-') || n.startsWith('status-')).map((n) => [n, n]),
   ];
   L.push('@theme inline {');
   for (const [name, v] of Object.entries(tokens.fonts)) {
