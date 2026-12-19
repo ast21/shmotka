@@ -1,6 +1,6 @@
 {
   "name": "shmotka",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Shmotka — тема daisyUI, шпаргалка фрагментов и общая оболочка PWA для личных проектов: общий вид, под проект меняется только акцент.",
   "private": true,
   "type": "module",
@@ -51,6 +51,10 @@
       "default": "./pwa/dist/browser/menu.js"
     },
     "./top-loader": "./ui/top-loader.js",
+    "./motion": {
+      "types": "./ui/motion.d.ts",
+      "default": "./ui/motion.js"
+    },
     "./tokens.json": "./theme/tokens.json",
     "./package.json": "./package.json"
   },
