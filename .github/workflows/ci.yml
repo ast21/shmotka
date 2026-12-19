@@ -2,28 +2,37 @@ name: CI
 
 on:
   pull_request:
+    branches: [main]
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: CHANGELOG has a well-formed top entry
-        run: python .github/scripts/release_notes.py plan | tail -n 1 | grep -E '^[0-9]+\.[0-9]+\.[0-9]+'
-      - name: PR bumps the version
-        # In the template itself the version lives in TEMPLATE.md, not CHANGELOG.md.
-        if: github.event_name == 'pull_request' && !github.event.repository.is_template && github.event.repository.name != 'ideahub-project-template'
-        run: |
-          git fetch --depth=1 origin "${{ github.base_ref }}"
-          old=$(git show FETCH_HEAD:CHANGELOG.md | grep -m1 '^## ' || true)
-          new=$(grep -m1 '^## ' CHANGELOG.md)
-          if [ "$old" = "$new" ]; then echo "::error::Add a new top entry to CHANGELOG.md (one PR = one version)"; exit 1; fi
+        run: python3 .github/scripts/release_changes.py top HEAD
+      # The version hook (scripts/release-version.sh) runs on node; install the toolchain before PR validation.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check PR changes
+        if: >-
+          github.event_name == 'pull_request' &&
+          !github.event.repository.is_template &&
+          github.event.repository.name != 'ideahub-project-template'
+        env:
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: python3 .github/scripts/release_changes.py check-pr HEAD
       - name: Project checks
         run: bash scripts/check.sh

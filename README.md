@@ -334,7 +334,31 @@ shmotka/
 
 ## Версии
 
-История изменений — в [`CHANGELOG.md`](CHANGELOG.md). Каждая версия — отдельный PR и релиз на GitHub.
+История изменений — в [`CHANGELOG.md`](CHANGELOG.md). Рабочий PR добавляет один фрагмент `changes/<id>-<суффикс>.md`
+(`CHANGELOG.md` и версии в манифестах в нём не правятся). Пример `changes/211-a3f9.md`:
+
+```markdown
+---
+bump: minor
+title: Поиск по задачам
+---
+#задачи #поиск
+- Добавили поиск по названию задачи.
+```
+
+После мержа в `main` workflow **Prepare release** держит один PR `Release X.Y.Z` из ветки `release/next`: собирает фрагменты
+в запись `CHANGELOG.md` и ставит версию в `package.json`, `package-lock.json` и примере (`scripts/release-version.sh`).
+Его squash-merge создаёт тег `vX.Y.Z` и релиз на GitHub, а витрина выкладывается на Cloudflare Pages с того же коммита.
+Собранные `theme/shmotka.css` и `pwa/dist` лежат в git и обновляются в обычных PR.
+
+### Настройка релизов
+
+1. GitHub App с правами **Contents** и **Pull requests: Read and write**, секреты `RELEASE_APP_ID` и `RELEASE_APP_PRIVATE_KEY`
+   (иначе релизный PR создаётся от `GITHUB_TOKEN`: нужно включить «Allow GitHub Actions to create and approve pull requests»
+   и вручную запускать CI релизного PR).
+2. Для `main` — обязательная проверка `check` и **Require branches to be up to date before merging**; релизный PR — **Squash and merge**.
+3. Ruleset для ветки `release/next` (запрет создания, обновления и удаления; bypass только у GitHub App).
+4. Секреты `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID` для витрины.
 Правила работы над проектом (в том числе для нейронок) — в [`CLAUDE.md`](CLAUDE.md).
 
 ---
