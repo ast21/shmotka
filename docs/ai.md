@@ -58,6 +58,27 @@
 `examples/snippets/pwa/14-top-loader.html` и `createTopLoader` из `shmotka/top-loader`.
 Модуль скрывает полосу после завершения всех запросов, переданных в `run()`.
 
+## Анимации
+
+Пакеты для анимации не нужны. Движение — только полезное: показать, что изменилось, и не мешать. Всё отключается при «уменьшить движение» (`motion-safe:` и `motion-reduce:`).
+
+- **Нажатие:** `transition-colors duration-200 motion-safe:active:scale-90`.
+- **Появление элемента:** `transition duration-300 motion-safe:starting:scale-50 motion-safe:starting:opacity-0` (вариант `starting:` Tailwind v4).
+- **Раскрывающаяся панель:** `grid grid-rows-[0fr] → grid-rows-[1fr]` + `opacity`, внутри `min-h-0 overflow-hidden`; на закрытой панели `inert`.
+  Фрагмент — `examples/snippets/components/12-reveal.html`. Высоту (`height`) не анимируй.
+- **Переезд между списками или вкладками** (отметка перелетает в «Готово»): `animate()` и `named()` из `shmotka/motion`.
+  Браузерный View Transitions API, где его нет — изменение происходит сразу.
+
+```ts
+import { animate, named } from 'shmotka/motion';
+import { flushSync } from 'react-dom';
+
+animate(() => setTab('done'), flushSync);                 // React: вторым аргументом flushSync
+<li style={named(`habit-${id}`)}>…</li>                    // уникальное имя на странице
+```
+
+Если нужны свайпы, пружины или перетаскивание — сначала предложи пакет и добавь его в Shmotka (`shmotka/motion` новой версией), а не в проект.
+
 Меню на собственном HTML — **левая панель** из бургера (`examples/snippets/pwa/15-pwa-menu.html`, длинный список —
 `16-menu-long.html`) и `import 'shmotka/menu'` (без сборки — `npx shmotka-menu public/menu.js`).
 Нижнюю выезжающую панель и выпадашку под меню приложения не делай. `dock`, `dropdown` и `modal` — для своего:

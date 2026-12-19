@@ -1,0 +1,18 @@
+<!-- @snippet title="Раскрывающаяся панель" about="Панель разворачивается плавно: grid-rows 0fr → 1fr + opacity. В React вместо peer-checked ставь классы по состоянию и inert на закрытой панели, чтобы кнопки внутри не ловили фокус. При «уменьшить движение» переход отключается: motion-reduce:transition-none." -->
+<div class="p-6 bg-base-100 text-base-content">
+  <div class="card bg-base-200 border border-line max-w-sm">
+    <input id="reveal-demo" type="checkbox" class="peer sr-only" aria-label="Показать действия">
+    <label for="reveal-demo" class="flex min-h-11 cursor-pointer items-center justify-between gap-3 p-3 peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+      <span class="font-semibold">Чтение 20 мин</span>
+      <span class="text-sm text-muted">Действия</span>
+    </label>
+    <div class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none peer-checked:grid-rows-[1fr] peer-checked:opacity-100">
+      <div class="min-h-0 overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 border-t border-line p-3">
+          <button type="button" class="btn btn-soft btn-sm min-h-11">+7 мин</button>
+          <button type="button" class="btn btn-soft btn-sm min-h-11">Пропустить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

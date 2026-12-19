@@ -24,13 +24,13 @@ test('из tarball: все подпути импортируются, класс
     assert.ok(existsSync(join(modules, 'shmotka', 'pwa', 'migrations', 'push_subscriptions.sql')));
 
     writeFileSync(join(dir, 'probe.mjs'), `
-      const names = ['shmotka/pwa', 'shmotka/menu', 'shmotka/top-loader', 'shmotka/pwa/config', 'shmotka/pwa/react', 'shmotka/pwa/server', 'shmotka/pwa/push', 'shmotka/pwa/push/client'];
+      const names = ['shmotka/pwa', 'shmotka/menu', 'shmotka/top-loader', 'shmotka/motion', 'shmotka/pwa/config', 'shmotka/pwa/react', 'shmotka/pwa/server', 'shmotka/pwa/push', 'shmotka/pwa/push/client'];
       const mods = await Promise.all(names.map((n) => import(n)));
-      const [pwa, , , config, react, server, push, client] = mods;
-      console.log([pwa.connectPwa, config.definePwa, react.AppShell, react.PushSettings, server.htmlDocument, server.serviceWorker, push.pushRoutes, client.enablePush].map((f) => typeof f).join());
+      const [pwa, , , motion, config, react, server, push, client] = mods;
+      console.log([pwa.connectPwa, config.definePwa, react.AppShell, react.PushSettings, server.htmlDocument, server.serviceWorker, push.pushRoutes, client.enablePush, motion.animate].map((f) => typeof f).join());
       console.log(import.meta.resolve('shmotka/pwa/migrations/push_subscriptions.sql').endsWith('.sql'));`);
     const out = execFileSync(process.execPath, ['probe.mjs'], { cwd: dir, encoding: 'utf8' }).trim().split('\n');
-    assert.equal(out[0], Array(8).fill('function').join());
+    assert.equal(out[0], Array(9).fill('function').join());
     assert.equal(out[1], 'true');
     execFileSync(process.execPath, [join(modules, 'shmotka', 'pwa', 'cli', 'shmotka-vapid.mjs'), '.dev.vars'], { cwd: dir, stdio: 'pipe' });
     assert.match(readFileSync(join(dir, '.dev.vars'), 'utf8'), /^VAPID_PUBLIC_KEY=[\w-]{87}\nVAPID_PRIVATE_KEY=[\w-]{43}\n$/);
