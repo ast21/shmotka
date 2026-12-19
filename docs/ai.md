@@ -27,7 +27,8 @@
   - линии: `border-line` (разделители, рамки карточек), `border-line-strong` (пунктир, заметные рамки);
   - акцент: `btn-primary`, `text-primary`, `bg-primary-soft` + `text-primary-text` (мягкая подложка и текст на ней);
   - состояния: `success`, `warning`, `error`, `info` у компонентов (`badge-success`, `alert-warning`) и мягкие подложки `bg-success-soft`, `bg-warning-soft`, `bg-danger-soft`, `bg-info-soft`;
-  - карта активности: `bg-heat-0` … `bg-heat-4`.
+  - карта активности: `bg-heat-0` … `bg-heat-4`;
+  - метки (значки привычек, теги, категории): восемь разных цветов `tag-1` … `tag-8` — `bg-tag-3/15 text-tag-3` для плитки, `bg-tag-3 text-on-color` для заливки. Это единственный способ получить разные цвета: `secondary` и `accent` — акцент проекта. Цвет метки не должен быть единственным носителем смысла.
 - **Один акцент.** `btn-primary` — одно главное действие на экране. `secondary` и `accent` daisyUI — тот же цвет, не используй их для разнообразия.
 - Статус показывай словом и формой, не только цветом: `badge badge-soft badge-success` + `<span class="status status-success">` + «Готово».
 
