@@ -1,39 +1,35 @@
 name: Release
 
-# After a merge to main that touches CHANGELOG.md: create a tag vX.Y.Z and a
-# GitHub release for every changelog version that has none yet (the top entry
-# on this commit, older ones on the commits listed in .github/release-commits.txt).
-# Does nothing in the template repository itself: its own versions live in TEMPLATE.md.
+# Publish the new CHANGELOG entry on the main commit that introduced it.
 on:
   push:
     branches: [main]
-    paths: [CHANGELOG.md, .github/release-commits.txt]
+    paths: [CHANGELOG.md]
   workflow_dispatch:
+    inputs:
+      version:
+        description: Historical version from CHANGELOG.md (optional)
+        type: string
+      commit:
+        description: Full commit SHA in main history for that version (optional)
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   release:
-    # Skip in the template itself (by flag and by name, in case the flag is not set yet).
-    if: ${{ !github.event.repository.is_template && github.event.repository.name != 'ideahub-project-template' }}
+    # The template's own versions live in TEMPLATE.md.
+    if: ${{ !github.event.repository.is_template && github.event.repository.name != 'ideahub-project-template' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Create missing releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python .github/scripts/release_notes.py plan > plan.tsv
-          top=$(tail -n 1 plan.tsv | cut -f1)
-          while IFS=$'\t' read -r version sha title; do
-            tag="v$version"
-            if gh release view "$tag" >/dev/null 2>&1; then
-              echo "$tag: already released"
-              continue
-            fi
-            python .github/scripts/release_notes.py notes "$version" > notes.md
-            latest=false; [ "$version" = "$top" ] && latest=true
-            gh release create "$tag" --target "$sha" --title "$title" --notes-file notes.md --latest=$latest
-            echo "$tag: released on $sha"
-          done < plan.tsv
+          BEFORE: ${{ github.event.before }}
+          BACKFILL_VERSION: ${{ inputs.version }}
+          BACKFILL_SHA: ${{ inputs.commit }}
+        run: python3 .github/scripts/publish_release.py

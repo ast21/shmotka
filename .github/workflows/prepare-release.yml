@@ -1,0 +1,50 @@
+name: Prepare release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: prepare-release-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prepare:
+    if: ${{ !github.event.repository.is_template && github.event.repository.name != 'ideahub-project-template' }}
+    runs-on: ubuntu-latest
+    env:
+      HAS_RELEASE_APP: ${{ secrets.RELEASE_APP_ID != '' && secrets.RELEASE_APP_PRIVATE_KEY != '' }}
+    steps:
+      - uses: actions/create-github-app-token@v2
+        if: env.HAS_RELEASE_APP == 'true'
+        id: app
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Warn about fallback credentials
+        if: env.HAS_RELEASE_APP != 'true'
+        run: echo "::warning::Using GITHUB_TOKEN. Release PR CI needs manual approval. Configure RELEASE_APP_ID and RELEASE_APP_PRIVATE_KEY for automatic CI."
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token || github.token }}
+      # The version hook runs on node.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh main and prepare release PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+        run: |
+          git fetch origin refs/heads/main
+          git switch --detach FETCH_HEAD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/prepare_release.py

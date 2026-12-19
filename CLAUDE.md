@@ -17,16 +17,25 @@
   без `<style>`, hex-цветов и палитры Tailwind (проверяет `test/snippets.test.mjs`). Новый фрагмент сам попадает на витрину.
 - Правила для нейронок проектов — `docs/ai.md`; меняется вместе с темой и шпаргалкой.
 - Деплой: релиз = тег `vX.Y.Z`; проекты подключают `npm i github:ast21/shmotka#vX.Y.Z`.
-  Витрина `npm run showcase` → `showcase/dist` → Cloudflare Pages, проект `shmotka` (https://shmotka.pages.dev), `.github/workflows/pages.yml` после мержа.
+  Витрина `npm run showcase` → `showcase/dist` → Cloudflare Pages, проект `shmotka` (https://shmotka.pages.dev), `.github/workflows/pages.yml` после мержа релизного PR (на том же коммите, что тег).
 
 ## Как работаем (общее для всех проектов из ideahub-project-template)
-- **Одна задача — один PR — одна версия.** Каждый PR добавляет новую запись сверху в `CHANGELOG.md`:
-  `## X.Y.Z — ГГГГ-ММ-ДД — Короткое название`, строка хэштегов, пункты понятным языком для человека, а не для разработчика.
-  X — большие перемены, Y — новая возможность, Z — исправления. До первого релиза для людей — `0.x.y`.
-  Если в проекте есть файл с версией (`package.json`, `pyproject.toml`, `composer.json`), держи её такой же.
-- Ветка → PR с заголовком `X.Y.Z: короткое название` → CI зелёный → **squash-merge** в `main`.
-  В `main` получается один коммит на версию: `X.Y.Z: … (#N)`.
-- После мержа `release.yml` сам создаёт тег `vX.Y.Z` и GitHub-релиз из верхней записи `CHANGELOG.md`.
+- **Одна задача — один PR — один фрагмент изменений.** Добавь `changes/<id>-<случайный суффикс>.md`, например `changes/211-a3f9.md`
+  (`<id>` — номер задачи IdeaHub). В обычном PR оставь `CHANGELOG.md`, `.github/release-commits.txt` и поля версий
+  в `package.json`, `package-lock.json` и `examples/pwa-react-hono/package.json` без правок: их обновляет `scripts/release-version.sh`
+  в релизном PR. Заголовок PR описывает задачу, номер версии в нём не нужен.
+- Во фрагменте укажи `bump: major|minor|patch` и `title: Короткое название` между строками `---`. Ниже — строка хэштегов и пункты
+  понятным языком для человека, а не для разработчика (их увидит владелец в Telegram). Пример есть в [README.md](README.md#версии).
+- `patch` — исправления, `minor` — новые возможности, `major` — большие перемены. Релиз использует самый высокий bump
+  среди собранных фрагментов. До явного `major` версия остаётся `0.x`.
+- Ветка → PR → CI зелёный → **squash-merge** в `main`. После мержа **Prepare release** держит один открытый PR `Release X.Y.Z`
+  из ветки `release/next`: он собирает фрагменты, пишет запись в `CHANGELOG.md`, обновляет версии хуком и удаляет фрагменты.
+  Его тоже сливай **squash-merge**. Затем `release.yml` создаёт тег `vX.Y.Z` и GitHub-релиз на коммите мержа, а `pages.yml`
+  выкладывает витрину из того же коммита. Проекты ставят `github:ast21/shmotka#vX.Y.Z`: в теге `package.json` совпадает с версией.
+- Собранные файлы (`theme/shmotka.css`, `pwa/dist`) версии не содержат и правятся в обычных PR вместе с исходниками (`npm run build`),
+  релизный PR их не трогает. Хук `scripts/release-version.sh` меняет только версии в манифестах и lock-файле.
+- Релизному PR нужны секреты GitHub App `RELEASE_APP_ID` и `RELEASE_APP_PRIVATE_KEY`, чтобы CI запускался сам. Пока App нет,
+  workflow использует `GITHUB_TOKEN`: CI на релизном PR запускай вручную (**Approve workflows to run** или закрыть и открыть PR заново).
 - Все проверки проекта — в `scripts/check.sh`, CI запускает его на каждый PR. Новое поведение — новый тест.
 - Секреты — только в переменных окружения и секретах GitHub/хостинга, никогда в коде.
 
@@ -49,4 +58,4 @@
 2. Вписать `idea_id` в `.ideahub`.
 3. Каркас проекта под выбранный стек, `.gitignore` под него, `scripts/check.sh` с реальными проверками
    и установка инструментов в `.github/workflows/ci.yml`.
-4. Запись `0.1.0` в `CHANGELOG.md`.
+4. Фрагмент `changes/…` с `bump: minor`.

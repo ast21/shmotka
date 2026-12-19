@@ -8,12 +8,13 @@ python release_notes.py notes VERSION
     Prints the release notes for VERSION.
 """
 import os
+from pathlib import Path
 import sys
 
 
 def entries(path="CHANGELOG.md"):
     out = []
-    for line in open(path, encoding="utf-8").read().splitlines():
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             parts = [x.strip() for x in line[3:].split("—", 2)] + ["", ""]
             out.append({"version": parts[0], "date": parts[1], "title": parts[2], "tags": [], "items": []})
@@ -34,7 +35,7 @@ def notes(e):
 def known_commits(path=".github/release-commits.txt"):
     out = {}
     if os.path.exists(path):
-        for line in open(path, encoding="utf-8"):
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
             parts = line.split()
             if len(parts) == 2 and not line.startswith("#"):
                 out[parts[0]] = parts[1]

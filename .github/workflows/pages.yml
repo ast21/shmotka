@@ -1,11 +1,13 @@
 name: Showcase
 
 # Builds the showcase (showcase/dist) and deploys it to Cloudflare Pages (project "shmotka")
-# after every merge to main. Needs repository secrets CLOUDFLARE_API_TOKEN (Pages: Edit)
+# only for a release commit (the squash-merge of "Release X.Y.Z" — the one the tag vX.Y.Z points to), so the
+# showcase always shows the released version. Needs repository secrets CLOUDFLARE_API_TOKEN (Pages: Edit)
 # and CLOUDFLARE_ACCOUNT_ID; without them the deploy step is skipped.
 on:
   push:
     branches: [main]
+    paths: [CHANGELOG.md] # only release commits change it; ordinary PRs add changes/*.md fragments
   workflow_dispatch:
 
 jobs:

@@ -6,7 +6,8 @@
 ## Взять себе
 
 ```bash
-git clone --depth 1 --branch v0.14.0 https://github.com/ast21/shmotka /tmp/shmotka
+tag=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/ast21/shmotka | head -n1 | sed 's|.*refs/tags/||')   # последний релиз
+git clone --depth 1 --branch "$tag" https://github.com/ast21/shmotka /tmp/shmotka
 cp -R /tmp/shmotka/examples/pwa-react-hono/. .     # в папку нового проекта
 ```
 
